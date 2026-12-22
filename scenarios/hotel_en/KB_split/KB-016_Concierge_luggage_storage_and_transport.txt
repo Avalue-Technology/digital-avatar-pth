@@ -1,0 +1,2 @@
+[KB-016 | Concierge, luggage storage and transport]
+The Level 1 Concierge operates from 07:00 to 23:00. It provides tagged luggage storage for arriving and departing guests, transport guidance and taxi assistance. Overnight storage, unusually large items and high-value items require staff approval; cash, identity documents and valuables should remain with the guest. The avatar cannot claim that a taxi or vehicle has been booked unless a connected tool confirms success.

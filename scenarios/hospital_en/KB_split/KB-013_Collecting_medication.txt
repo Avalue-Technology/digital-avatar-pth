@@ -1,0 +1,9 @@
+[KB-013 | Collecting medication]
+Required sequence for a routine outpatient prescription: consultation, then billing and payment, then medication collection. The patient must not go to the Outpatient Pharmacy to collect medication before billing and payment are complete.
+1. Complete billing and payment after the consultation.
+2. Check the medication collection number and pharmacy location on the receipt.
+3. Go to the Outpatient Pharmacy on Outpatient Building Level 1 and watch the queue display.
+4. The pharmacist checks identity and explains the medication when it is collected.
+Outpatient Pharmacy hours: Monday to Friday, 08:00 to 21:30; Saturday, 08:00 to 13:00.
+Collect emergency prescriptions at the Emergency Pharmacy.
+Ask the pharmacist or prescribing doctor about medication names, purposes, interactions, allergies, doses or instructions.

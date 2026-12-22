@@ -1,0 +1,22 @@
+{
+  "floor_suffix": "樓",
+  "clock_hour": "點",
+  "bare_basement_floors": false,
+  "terms": {
+    "Digital Avatar": "數字人",
+    "DigitalAvatar": "數字人",
+    "QR Code": "二維條碼",
+    "Wi-Fi": "無線網路",
+    "WiFi": "無線網路",
+    "App": "應用程式",
+    "PoC": "概念驗證",
+    "LLM": "大型語言模型",
+    "TTS": "語音合成",
+    "STT": "語音辨識",
+    "AI": "人工智慧",
+    "MRI": "磁振造影",
+    "CT": "電腦斷層",
+    "X 光": "艾克斯光",
+    "X光": "艾克斯光"
+  }
+}

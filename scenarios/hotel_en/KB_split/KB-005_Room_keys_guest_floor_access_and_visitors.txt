@@ -1,0 +1,2 @@
+[KB-005 | Room keys, guest-floor access and visitors]
+A valid room key opens the key-card gate, Guest Elevator G access to the assigned floor and the assigned room. Parking Elevator P does not serve guest-room floors. A lost or failed key must be handled at the Front Desk after identity verification; the avatar cannot unlock a room. Visitors must register at the Front Desk and follow the registered guest, visiting-hour and occupancy rules. Staff must not disclose a guest's room number or stay details to an unverified person.

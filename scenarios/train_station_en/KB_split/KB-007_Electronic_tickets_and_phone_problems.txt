@@ -1,0 +1,5 @@
+【KB-007｜Electronic tickets and phone problems】
+An electronic ticket is a booking record. A screenshot, booking summary or expense document is not automatically an accepted entry credential.
+Have the identification used for the booking ready; equipment or staff will apply the method supported by that booking.
+QR-code acceptance depends on the booking and equipment; an arbitrary screenshot is not guaranteed to work.
+For a flat phone battery, app failure or missing booking, ask the east-side ticket counter or staffed identity-check lane. Never give the avatar passwords or payment codes.

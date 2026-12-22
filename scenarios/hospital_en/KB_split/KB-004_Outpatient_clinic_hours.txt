@@ -1,0 +1,8 @@
+[KB-004 | Outpatient clinic hours]
+Monday to Friday:
+- Morning clinics: 08:30 to 12:00. Aim to complete check-in before 11:30.
+- Afternoon clinics: 13:30 to 17:00. Aim to complete check-in before 16:30.
+- Evening clinics: 18:00 to 21:00. Aim to complete check-in before 20:30.
+Saturday: morning clinics only, from 08:30 to 12:00.
+No routine outpatient clinics on Sundays or public holidays. Emergency services remain available 24 hours.
+Individual specialties and doctors may have different schedules, cancellations or temporary changes. Confirm using the day's appointment system and notices.

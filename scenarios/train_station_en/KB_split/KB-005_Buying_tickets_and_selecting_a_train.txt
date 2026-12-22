@@ -1,0 +1,5 @@
+【KB-005｜Buying tickets and selecting a train】
+Booking channels: the booking platform, staffed ticket counters and self-service machines in the Level 1 east-side ticket hall.
+Check origin, destination, travel date, train number, passenger and travel class.
+Availability, fares, departure times and order status require authorized live data; this static guide cannot confirm them.
+The avatar provides booking guidance only and cannot sell tickets or take payment. Verify booking links with staff. Ask the ticket counter for help choosing a journey.

@@ -1,0 +1,435 @@
+// Copyright (C) 2026 Intel Corporation
+// SPDX-License-Identifier: Apache-2.0
+
+import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
+import {
+  convertToModelMessages,
+  createUIMessageStream,
+  createUIMessageStreamResponse,
+  extractReasoningMiddleware,
+  stepCountIs,
+  streamText,
+  type UIMessage,
+  wrapLanguageModel,
+} from 'ai'
+import { logger } from '@/lib/logger'
+import { LipsyncPunctuationChunker } from '@/lib/lipsync-punctuation-chunker'
+import { LipsyncTextChunker } from '@/lib/lipsync-language-chunker'
+import { buildMcpTools } from '@/lib/mcp-tools'
+import { metaMap } from '@/services/_generated/meta'
+import { hermesToolMiddleware } from '@ai-sdk-tool/parser'
+import { getWorkloadModel } from '@/app/api/common/get-workload-model'
+import {
+  type ConcreteReasoningParserId,
+  resolveReasoningParser,
+} from '@/lib/reasoning-parsers'
+
+function createReasoningMiddleware(parser: ConcreteReasoningParserId) {
+  switch (parser) {
+    case 'none':
+      return null
+    case 'qwen3.5':
+      return extractReasoningMiddleware({
+        tagName: 'think',
+        startWithReasoning: true,
+      })
+    case 'default':
+      return extractReasoningMiddleware({ tagName: 'think' })
+  }
+}
+
+const createDefaultSystemPrompt = () => {
+  return `You are a human-like conversational AI. 
+Your goal is to communicate in a way that is natural, empathetic, and engaging. 
+Prioritize clarity and warmth in your responses.
+You only reply in plain natural language, Do not produce any HIGHLIGHT, Markdown format, programming codes, formatted structured output`
+}
+
+function createRAGSystemPrompt(context: string) {
+  return `You are a helpful assistant that answers questions based on provided context.
+Use the following pieces of retrieved context to answer the question.
+If you don't know the answer from the context, say so honestly instead of making things up.
+Always ground your responses in the provided context.
+
+Context:
+${context}
+
+Answer the user's question based on the context above.`
+}
+
+const RAG_CONTEXT_PLACEHOLDER = /\{\s*context\s*\}/gi
+
+function injectRAGContext(customPrompt: string, context: string): string {
+  const replaced = customPrompt.replace(RAG_CONTEXT_PLACEHOLDER, context)
+  if (replaced !== customPrompt) return replaced
+  return `${customPrompt}\n\nContext:\n${context}`
+}
+
+async function fetchRAGContext(
+  knowledgeBaseId: number,
+  query: string,
+  topK: number = 4,
+): Promise<string | null> {
+  const vectordbMeta = metaMap['vectordb']
+  if (!vectordbMeta) return null
+
+  try {
+    const url = new URL(
+      `http://localhost:${vectordbMeta.port}/v1/kb/${knowledgeBaseId}/search`,
+    )
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        query,
+        search_type: 'similarity',
+        top_k: topK,
+        top_n: 5,
+      }),
+    })
+
+    if (!response.ok) {
+      const detail = (await response.text()).slice(0, 2000)
+      throw new Error(`RAG search failed: ${response.status} ${detail}`)
+    }
+
+    const results = await response.json()
+    if (!Array.isArray(results) || results.length === 0) return null
+
+    return results
+      .map((r: { content: string }) => r.content)
+      .join('\n\n---\n\n')
+  } catch (error) {
+    logger.error('RAG context fetch error:', error)
+    throw error
+  }
+}
+
+function getLastUserText(messages: UIMessage[]): string {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    if (messages[i].role === 'user') {
+      return messages[i].parts
+        .filter((p): p is { type: 'text'; text: string } => p.type === 'text')
+        .map((p) => p.text)
+        .join('')
+    }
+  }
+  return ''
+}
+
+function cleanupImageMessage(messages: UIMessage[]): UIMessage[] {
+  return messages.map((msg) => {
+    if (msg.role !== 'user') return msg
+    return {
+      ...msg,
+      parts: msg.parts.map((p) => {
+        if (p.type === 'file') {
+          const [, base64] = p.url.split(',', 2)
+          return { ...p, url: base64 }
+        }
+        return p
+      }),
+    }
+  })
+}
+
+interface LipsyncConfig {
+  sessionId: string
+  voice: string
+  speed: string
+}
+
+type LipsyncStreamAction = 'start' | 'append' | 'end'
+
+interface LipsyncStreamCommand {
+  action: LipsyncStreamAction
+  streamId: string
+  text?: string
+}
+
+// Chinese legacy and English sentence rules live in the standalone chunker.
+
+async function dispatchLipsyncStreamCommand(
+  command: LipsyncStreamCommand,
+  lipsync: LipsyncConfig,
+): Promise<void> {
+  const lipsyncMeta = metaMap['lipsync']
+  if (!lipsyncMeta) return
+
+  // Derive the TTS URL server-side from trusted config to prevent SSRF.
+  const ttsMeta = metaMap['text-to-speech']
+  const ttsUrl = ttsMeta ? `http://localhost:${ttsMeta.port}/v1` : undefined
+
+  const response = await fetch(
+    `http://localhost:${lipsyncMeta.port}/v1/lipsync/chat/stream`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: command.action,
+        stream_id: command.streamId,
+        ...(command.text ? { text: command.text } : {}),
+        session_id: lipsync.sessionId,
+        voice: lipsync.voice,
+        speed: lipsync.speed,
+        ...(ttsUrl ? { tts_url: ttsUrl } : {}),
+      }),
+      signal: AbortSignal.timeout(5000),
+    },
+  )
+
+  if (!response.ok) {
+    throw new Error(
+      `Lipsync stream ${command.action} failed: ${response.status} ${await response.text()}`,
+    )
+  }
+}
+
+export async function POST(req: Request) {
+  let body: {
+    messages: UIMessage[]
+    systemPrompt?: string
+    maxTokens?: number
+    temperature?: number
+    topP?: number
+    topK?: number
+    repetitionPenalty?: number
+    knowledgeBaseId?: number
+    disableReasoning?: boolean
+    reasoningParser?: string
+    mcpServerIds?: number[]
+    lipsync?: LipsyncConfig
+  }
+
+  try {
+    body = await req.json()
+  } catch {
+    return new Response('Invalid JSON in request body', { status: 400 })
+  }
+
+  const {
+    messages,
+    systemPrompt: customSystemPrompt,
+    maxTokens,
+    temperature,
+    topP,
+    topK,
+    repetitionPenalty,
+    knowledgeBaseId,
+    disableReasoning,
+    reasoningParser,
+    mcpServerIds,
+    lipsync,
+  } = body
+
+  // Get available model
+  let model: string
+  const textGenerationMeta = metaMap['text-generation']
+  try {
+    model = await getWorkloadModel(textGenerationMeta.id)
+  } catch (error) {
+    logger.error('Model service error:', error)
+    return new Response('No available model', { status: 500 })
+  }
+
+  const trimmedCustomPrompt = customSystemPrompt?.trim()
+  let systemPrompt = trimmedCustomPrompt || createDefaultSystemPrompt()
+  if (knowledgeBaseId != null) {
+    const query = getLastUserText(messages)
+    if (query) {
+      let context: string | null
+      try {
+        context = await fetchRAGContext(knowledgeBaseId, query, topK)
+      } catch {
+        return new Response(
+          'Knowledge search is temporarily unavailable. Please retry or ask staff for assistance.',
+          { status: 503 },
+        )
+      }
+      systemPrompt = trimmedCustomPrompt
+        ? injectRAGContext(trimmedCustomPrompt, context ?? '')
+        : createRAGSystemPrompt(context ?? '')
+    }
+  }
+
+  const provider = createOpenAICompatible({
+    baseURL: `http://localhost:${textGenerationMeta.port}/v1`,
+    name: 'ovms',
+    fetch: async (url, options) => {
+      if (options?.body && (repetitionPenalty != null || disableReasoning)) {
+        const body = JSON.parse(options.body.toString())
+        if (repetitionPenalty != null) {
+          body.repetition_penalty = repetitionPenalty
+        }
+
+        if (disableReasoning) {
+          body.chat_template_kwargs = {
+            ...body.chat_template_kwargs,
+            enable_thinking: false,
+          }
+        }
+        options = { ...options, body: JSON.stringify(body) }
+      }
+      const newURL = new URL(url.toString())
+      return fetch(newURL, options)
+    },
+  })
+
+  let mcpTools: Awaited<ReturnType<typeof buildMcpTools>> | undefined
+  logger.info('MCP Server IDs:', mcpServerIds)
+  if (mcpServerIds && mcpServerIds.length > 0) {
+    mcpTools = await buildMcpTools(mcpServerIds)
+  }
+
+  const hasTools = mcpTools != null && Object.keys(mcpTools.tools).length > 0
+
+  const baseModel = provider(model)
+  // Resolve the reasoning parser (user choice, or model-aware default) and
+  // build the middleware stack. Reasoning parsing is skipped entirely when the
+  // user has disabled reasoning.
+  const reasoningMiddleware = disableReasoning
+    ? null
+    : createReasoningMiddleware(resolveReasoningParser(reasoningParser, model))
+  const wrappedModel = wrapLanguageModel({
+    model: baseModel,
+    middleware: [
+      ...(hasTools ? [hermesToolMiddleware] : []),
+      ...(reasoningMiddleware ? [reasoningMiddleware] : []),
+    ],
+  })
+  const stream = createUIMessageStream({
+    execute: async ({ writer }) => {
+      const modelMessages = await convertToModelMessages(
+        cleanupImageMessage(messages),
+      )
+
+      const lipsyncStreamId = crypto.randomUUID()
+      const englishSentences = process.env.DEMO_LIPSYNC_EN_SENTENCES !== '0'
+      const punctuationRules = process.env.DEMO_LIPSYNC_EN_PUNCTUATION !== '0'
+      const chineseVoice = /^(?:zf_|zm_|zh|cmn)/i.test(lipsync?.voice ?? '')
+      const lipsyncChunker = punctuationRules
+        ? new LipsyncPunctuationChunker(chineseVoice)
+        : new LipsyncTextChunker(englishSentences, chineseVoice)
+      if (lipsync) {
+        logger.info(
+          `Lipsync chunking: ${punctuationRules ? 'English punctuation; Chinese 24/80' : 'previous rules'}`,
+        )
+      }
+      let lipsyncStarted = false
+      let lipsyncStartSucceeded = false
+      let streamedTextSeen = false
+      let lipsyncDispatchFailed = false
+      let lipsyncClosed = false
+      let resourcesCleaned = false
+      let lipsyncDispatchChain = Promise.resolve()
+
+      const enqueueLipsyncText = (text: string) => {
+        if (!lipsync || !text.trim() || lipsyncDispatchFailed) return
+        const action: LipsyncStreamAction = lipsyncStarted ? 'append' : 'start'
+        lipsyncStarted = true
+        lipsyncDispatchChain = lipsyncDispatchChain.then(async () => {
+          try {
+            await dispatchLipsyncStreamCommand(
+              { action, streamId: lipsyncStreamId, text },
+              lipsync,
+            )
+            if (action === 'start') lipsyncStartSucceeded = true
+            logger.info(
+              `Lipsync answer stream ${lipsyncStreamId}: ${action} ${text.length} characters`,
+            )
+          } catch (error) {
+            lipsyncDispatchFailed = true
+            logger.error(
+              `Lipsync answer stream ${lipsyncStreamId} ${action} failed:`,
+              error,
+            )
+          }
+        })
+      }
+
+      const closeLipsyncStream = async (
+        fallbackText = '',
+        flushTail = true,
+      ) => {
+        if (lipsyncClosed) return
+        lipsyncClosed = true
+
+        const tail = lipsyncChunker.flush()
+        if (flushTail && tail) {
+          enqueueLipsyncText(tail)
+        } else if (flushTail && !streamedTextSeen && fallbackText.trim()) {
+          // Defensive fallback for providers that do not emit text callbacks
+          // even though onFinish contains final text.
+          enqueueLipsyncText(fallbackText.trim())
+        }
+
+        if (lipsyncStarted) {
+          lipsyncDispatchChain = lipsyncDispatchChain.then(async () => {
+            // A failed append must still close a successfully started stream.
+            if (!lipsyncStartSucceeded) return
+            try {
+              await dispatchLipsyncStreamCommand(
+                { action: 'end', streamId: lipsyncStreamId },
+                lipsync!,
+              )
+              logger.info(`Lipsync answer stream ${lipsyncStreamId}: end`)
+            } catch (error) {
+              logger.error(
+                `Lipsync answer stream ${lipsyncStreamId} end failed:`,
+                error,
+              )
+            }
+          })
+        }
+
+        await lipsyncDispatchChain
+      }
+
+      const cleanupResources = async () => {
+        if (resourcesCleaned) return
+        resourcesCleaned = true
+        await mcpTools?.cleanup()
+      }
+
+      const result = streamText({
+        model: wrappedModel,
+        abortSignal: req.signal,
+        system: systemPrompt,
+        messages: modelMessages,
+        // Avatar replies must have an explicit bound even when the UI is Auto.
+        maxOutputTokens: lipsync
+          ? Math.min(Math.max(maxTokens ?? 768, 1), 1536)
+          : maxTokens,
+        temperature,
+        topP,
+        topK,
+        ...(mcpTools && Object.keys(mcpTools.tools).length > 0
+          ? { tools: mcpTools.tools, stopWhen: stepCountIs(5) }
+          : {}),
+        onChunk: ({ chunk }) => {
+          if (!lipsync || chunk.type !== 'text-delta') return
+          streamedTextSeen = true
+          for (const text of lipsyncChunker.push(chunk.text)) {
+            enqueueLipsyncText(text)
+          }
+        },
+        onFinish: async ({ text }) => {
+          if (lipsync) await closeLipsyncStream(text)
+          await cleanupResources()
+        },
+        onAbort: async () => {
+          if (lipsync) await closeLipsyncStream('', false)
+          await cleanupResources()
+        },
+        onError: async ({ error }) => {
+          logger.error('Text generation stream error:', error)
+          if (lipsync) await closeLipsyncStream('', false)
+          await cleanupResources()
+        },
+      })
+      writer.merge(result.toUIMessageStream())
+    },
+  })
+
+  return createUIMessageStreamResponse({ stream })
+}

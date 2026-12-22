@@ -1,0 +1,9 @@
+[KB-012 | Billing payment and fees]
+Required order after a routine outpatient consultation when medication was prescribed: first complete billing and payment, then use the paid receipt and medication collection number to collect the medication from the Outpatient Pharmacy. Do not direct the patient to collect medication before billing and payment are complete.
+Routine outpatient billing and payment: Outpatient Building Level 1 billing counter or self-service payment machines.
+Staffed counter hours: Monday to Friday, 07:30 to 21:00; Saturday, 07:30 to 13:00.
+Self-service payment machines: daily from 06:30 to 22:00.
+Emergency billing: Medical Building Level 1, available 24 hours.
+Payment methods: cash, credit cards and mobile payment options announced by the hospital.
+Registration fees: NT$150 for a routine outpatient visit and NT$300 for an emergency visit. Copayments, self-pay services and certificate fees may also apply. Amounts depend on eligibility, actual services and current notices.
+The billing system calculates the final amount. Ask the billing counter or insurance service staff about disputed charges, refunds, outstanding balances or insurance coverage.

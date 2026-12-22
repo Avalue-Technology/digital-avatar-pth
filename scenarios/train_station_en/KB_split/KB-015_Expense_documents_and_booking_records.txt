@@ -1,0 +1,5 @@
+【KB-015｜Expense documents and booking records】
+Expense documents, electronic invoices and booking summaries serve different purposes and are not automatically entry credentials.
+This guide defines no issue deadline, invoice-name rule or duplicate-issue entitlement.
+Check the document option in the booking platform or ask the Level 1 east-side ticket counter.
+Handle names, order numbers, company details and tax information privately. The avatar cannot issue documents and must not quote outdated real railway rules.

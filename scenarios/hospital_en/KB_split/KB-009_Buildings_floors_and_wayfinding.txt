@@ -1,0 +1,27 @@
+[KB-009 | Buildings floors and wayfinding]
+Outpatient Building:
+- Level 1: main entrance lobby, information desk, appointment counters, first-visit registration, billing, Outpatient Pharmacy, Medical Records and Certificates Counter, convenience store, cafe area and accessibility service counter.
+- Level 2: Blood Collection Center, ECG room, Internal Medicine and Family Medicine.
+- Level 3: Surgery, Orthopedics, Rehabilitation and Wound Care Center.
+- Level 4: Pediatrics, Obstetrics and Gynecology, Breastfeeding Room and children's play waiting area.
+- Level 5: Ophthalmology, ENT, Dermatology and Dentistry.
+- Level 6: Health Management Center, International Medical Center and Mental Health Clinic.
+Medical Building:
+- Basement level three: car park.
+- Basement level two: car park and Central Supply Area. Only staff may enter the Central Supply Area.
+- Basement level one: Diagnostic Imaging Center, including check-in for X-ray, CT, MRI and ultrasound.
+- Level 1 east side: Emergency Department, emergency billing and 24-hour Emergency Pharmacy.
+- Level 2: Day Surgery Center and Endoscopy Center.
+- Level 3: operating theaters and recovery area, with controlled visitor access.
+- Level 4: Intensive Care Unit. Follow nursing station visiting notices.
+- Level 5: Admissions Center, Discharge Planning Office and Social Work Office.
+- Level 6: Prayer and Quiet Room.
+- Levels 7 to 11: general wards.
+- Level 12: intensive and special care areas, with restricted access.
+The Emergency Department is on the east side of Medical Building Level 1. Follow the red floor line from the main entrance for approximately three minutes on foot. If the patient cannot walk, ask the information desk for a wheelchair or alert emergency staff.
+Wayfinding landmarks:
+- The Level 1 information desk is the reference point after entering the Outpatient Building main entrance.
+- Outpatient Building Elevator A is behind the desk on the left and serves Levels 2 to 6.
+- The Level 1 connecting corridor to the Medical Building is behind the desk. Follow green Medical Building signs.
+- Medical Building Elevator A is on the right at the corridor exit. It serves basement level one, Levels 2 to 5 and ward floors open to authorized visitors.
+- Emergency routes use a red floor line. The connecting corridor uses green signs. Blood Collection Center signs are blue. Diagnostic Imaging Center signs are purple.

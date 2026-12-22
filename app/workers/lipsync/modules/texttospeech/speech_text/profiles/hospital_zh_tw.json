@@ -1,0 +1,8 @@
+{
+  "description": "MSSH hospital: verified aliases; B1 without a unit is a basement floor except gate labels.",
+  "bare_basement_floors": true,
+  "terms": {
+    "Morning Star Smart Hospital": "晨星智慧醫院",
+    "MSSH": "晨星智慧醫院"
+  }
+}

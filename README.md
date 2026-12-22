@@ -1,1 +1,117 @@
-# Digital Avatar for Avalue ACS-PTH
+# Digital Avatar for Intel Edge AI Demo Studio
+
+[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
+
+The deployment runs a local Digital Avatar for hotel, hospital, and railway station reception. Each scenario comes with its own system prompt, knowledge base documents, and launch settings.
+
+**Release status.** Source deployment candidate assembled from the running Ubuntu demo. It contains six launchers, six system prompts, and 186 KB documents. Validate the install on a clean ACS-PTH and repeat it with WAN disconnected before adding a release tag.
+
+## Target system
+
+| Item | Deployment baseline |
+| --- | --- |
+| PC | Avalue ACS-PTH |
+| Processor | Intel Core Ultra X7 358H |
+| Memory | 32 GB minimum. DDR5 is the requested system configuration. Verify the memory type against the actual unit's bill of materials. |
+| Storage | 256 GB SSD minimum. Allow space for local model downloads, converted artifacts, the frontend build, and KB indexes. |
+| Operating system | Ubuntu Desktop 24.04.4 LTS, amd64 |
+| Kernel and GPU kernel driver | `6.17.0-29-generic`, `xe` |
+| Intel NPU packages | `1.33.0.20260529-26625960453~ubuntu24.04` |
+| Intel GPU and Level Zero | Intel OpenCL/GPU runtime `26.27.39122.14-1~24.04~ppa1`, Level Zero loader `1.27.0-1~24.04~ppa2`. See [packages.lock](packages.lock) for the full baseline. |
+| OpenVINO | `2026.2.1` for the engine, helper, Lip Sync, and Piper, and `2026.2.0` for STT and Kokoro. The existing conversion environments include `2026.2.0rc2`. |
+| OpenVINO Model Server | `2026.2.0.5e9dcfc46` |
+| Chrome and Node.js | Chrome stable `153.0.8010.52-1`, Node.js `22.18.0` |
+
+## 1. Connect the PC and install system packages
+
+Use wired Ethernet from the PC to a LAN port on a router with DHCP enabled. Connect the router's WAN port to the Internet for the entire first installation. Keep the Internet connection until the app builds, all required model downloads and conversions finish, the knowledge bases are embedded, the avatar skins are created, and online testing passes.
+
+Start with Ubuntu Desktop 24.04.4 LTS and refresh the package lists. Use the Ubuntu archive or a matching [Ubuntu package snapshot](https://ubuntu.com/server/docs/how-to/software/snapshot-service/) for the pinned Ubuntu packages. Use approved Intel sources for GPU and Level Zero packages and the [Intel NPU driver release](https://github.com/intel/linux-npu-driver/releases/tag/v1.33.0) for the NPU packages. Obtain the pinned Chrome package from the configured Google Chrome repository or an approved archive of the original package.
+
+On a new PC, add the official Intel GPU PPA and fetch the NPU packages. If a pinned historical build has aged out of APT, supply it in the local `debs/` directory. See [Intel GPU installation](https://dgpu-docs.intel.com/installation-guides/installing-packages-from-the-intel-ppa.html).
+
+```bash
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl software-properties-common
+sudo add-apt-repository -y ppa:kobuk-team/intel-graphics
+bash scripts/get-npu-debs.sh
+bash scripts/get-chrome-deb.sh
+bash scripts/install-system.sh --check
+bash scripts/install-system.sh --apply
+```
+
+Historical versions may be absent from current repositories. If the check reports an unavailable exact version, obtain the verified `.deb` from a trusted source, place it in a local directory, and pass that directory as the second argument to both commands. The check compares package name, version, and architecture before simulating the transaction. Package authenticity should be verified against the publisher or approved archive before supplying local files. Reboot and select `6.17.0-29-generic` in GRUB if needed. Sign in as the desktop user and confirm the devices and new group membership.
+
+```bash
+uname -r
+id -nG
+ls -l /dev/dri/renderD* /dev/accel/accel*
+google-chrome --version
+```
+
+### Install Google Chrome on Ubuntu
+
+Ubuntu Desktop does not bundle Google Chrome. The system installer installs the pinned amd64 Chrome package through APT. If it is absent from APT and the local package directory, the install step tries to fetch the exact version from Google. To download and install Chrome separately before running the system installer, use:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl
+bash scripts/get-chrome-deb.sh
+sudo apt-get install ./debs/google-chrome-stable_153.0.8010.52-1_amd64.deb
+google-chrome --version
+xdg-settings set default-web-browser google-chrome.desktop
+xdg-settings get default-web-browser
+```
+
+Run the last two commands as the desktop user after signing in. Automatic startup opens the desktop's default browser. If Google no longer serves the pinned build, supply the original package from an approved archive. The generic `current` download tracks a moving release. [Google Chrome installation guide](https://support.google.com/chrome/answer/95346?hl=en).
+
+## 2. Build the app and warm every model
+
+From the assembled repository, run the application stage as the desktop user. The app builds with its bundled Node.js and pinned worker setup. See the [upstream Demo Studio setup](https://github.com/open-edge-platform/edge-developer-kit-reference-scripts/blob/main/samples/ai/edge-ai-demo-studio/README.md).
+
+```bash
+bash scripts/install-app.sh
+```
+
+The bootstrap starts all eight workers with the captured device and model settings. It downloads or converts missing models and prepares the default sample skin. Keep WAN connected. See the [model inventory and version caveats](MODELS.md).
+
+```bash
+DEMO_AUTO_OPEN_BROWSER=false DEMO_STT_LANGUAGE=zh AI_SERVICE_TIMEOUT=1800 bash app/auto_start.sh
+```
+
+## 3. Restore scenario data and test automatic startup
+
+While the bootstrap is running, open a second terminal in the repository and run the command below. It verifies the six 25 fps videos included in `avatar-assets/`, uploads and embeds the 186 KB files, generates the six skins, and preloads English and Chinese Kokoro voices.
+
+```bash
+app/thirdparty/node/bin/node scripts/provision-scenarios.mjs
+```
+
+When provisioning completes, press Ctrl+C in the bootstrap terminal. Launch and test each scenario from the Ubuntu desktop, then allow microphone access for `http://localhost:8080` in Chrome. Replace `hotel_en` with another directory name under `scenarios/`.
+
+```bash
+python3 scripts/launch-scenario.py hotel_en
+```
+
+| Scenario | Knowledge base | Launcher |
+| --- | --- | --- |
+| Hotel / English | `Hotel-en-v1` | `start_avatar_hotel_en.sh` |
+| Hotel / Simplified Chinese | `Hotel-zh-CN-v1` | `start_avatar_hotel_zh_cn.sh` |
+| Hospital / English | `Hospital-en-v1` | `start_avatar_hospital_en.sh` |
+| Hospital / Traditional Chinese | `MSSH-KB-v4-split` | `start_avatar_hospital_zh_tw.sh` |
+| Railway station / English | `Train-Station-en-v1.1` | `start_avatar_train_station_en.sh` |
+| Railway station / Simplified Chinese | `Train-Station-zh-CN-v1.1` | `start_avatar_train_station_zh_cn.sh` |
+
+Optional GNOME autostart after manual validation. Install one launcher for the scenario you want at each login. Chrome may request the GNOME keyring password during automatic login. Configure the keyring on the target machine.
+
+```bash
+python3 scripts/configure-autostart.py hotel_en
+```
+
+## 4. Run offline with the wired LAN connected
+
+After the online test passes, stop Demo Studio. **Unplug only the router's WAN connection. Keep the PC connected to a router LAN port by Ethernet, and leave DHCP enabled so the PC still receives a local IP address.** Restart the machine with WAN disconnected and start the scenario again. Verify that the Avatar connects, the wake word starts recording, and at least one spoken question in each language goes through speech recognition, KB retrieval, answer generation, speech playback, and lip sync. An active session that survives WAN removal is useful evidence, and a fresh startup with WAN already disconnected also tests whether all local assets are ready.
+
+## Release verification
+
+This package uses the current Ubuntu application source and scenario text. It uses the upstream sample clip and UI artwork restored from the workspace for first startup and build. The model manifest documents the Qwen3.5 artifact revision still to be confirmed. See [model inventory](MODELS.md) before installing on a clean machine.

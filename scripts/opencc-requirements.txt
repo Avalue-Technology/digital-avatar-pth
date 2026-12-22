@@ -1,0 +1,1 @@
+opencc==1.4.2 --hash=sha256:794afd1f5254b22fb7e8655d3e60f0467e4a1ad5ebbd62f9efdd2dd421dd43db

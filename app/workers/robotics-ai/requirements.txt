@@ -1,0 +1,14 @@
+--extra-index-url https://download.pytorch.org/whl/xpu
+
+fastapi[all]
+fastmcp
+supervision
+ultralytics
+openvino
+lerobot
+placo
+feetech-servo-sdk
+pyrealsense2
+openai
+git+https://github.com/openai/CLIP.git
+sse-starlette

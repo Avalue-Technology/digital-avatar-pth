@@ -1,0 +1,13 @@
+[KB-005 | First-visit registration, making and canceling appointments]
+First-time outpatient after booking:
+If this is the patient's first visit, an existing Cardiology or other specialty appointment does not replace first-visit patient registration. The first destination is the first-visit registration counter on Outpatient Building Level 1. Bring the National Health Insurance card and valid identification. After registration, check in with the insurance card and follow the check-in slip or staff directions to the assigned clinic. The Outpatient Pharmacy is for medication collection after a consultation; it is not the first-visit registration or check-in location.
+Appointment options:
+1. Online appointments are available 24 hours a day for outpatient visits within the next 28 days.
+2. The hospital mobile app supports appointments, cancellations, queue progress and mobile payment.
+3. Automated appointment line: 02-2788-8811, daily from 07:00 to 22:00.
+4. In person: Level 1 appointment counters or self-service appointment kiosks.
+First-time patients may book online but must still complete patient registration at the Level 1 first-visit counter before the consultation.
+Returning patients may check in using their National Health Insurance card at a kiosk or clinic reception counter.
+Same-day appointments depend on available places. Once a clinic is full, its nursing station decides whether additional appointments can be accepted.
+Cancel through the website, app or automated line by 23:59 on the day before the appointment. If unable to attend on the day, cancel as soon as possible.
+Three consecutive unexplained missed appointments may result in a 30-day suspension of online booking. Contact the staffed appointment counter about exceptional circumstances.

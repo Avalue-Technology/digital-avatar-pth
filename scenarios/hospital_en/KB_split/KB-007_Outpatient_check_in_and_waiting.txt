@@ -1,0 +1,9 @@
+[KB-007 | First-visit registration, outpatient check in and waiting]
+For a first-time patient who already has an appointment, complete patient registration at the first-visit counter on Outpatient Building Level 1 before using a check-in kiosk or going to the clinic. First-visit registration and outpatient check-in are not handled by the Outpatient Pharmacy.
+Standard outpatient process:
+1. Confirm the specialty, doctor, appointment date and session.
+2. Use your National Health Insurance card to check in at a Level 1 kiosk or clinic reception counter.
+3. Follow the screen or check-in slip to the assigned floor and consultation room.
+4. Watch the queue display. If your number has passed, tell the clinic nursing station rather than entering the consultation room directly.
+5. After the consultation, follow the clinician's instructions for laboratory tests, imaging, treatment, billing or medication collection.
+Queue numbers and waiting times are live information. Urgent cases or clinical needs may change the order; follow the queue system and clinic staff.

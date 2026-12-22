@@ -1,0 +1,9 @@
+[KB-001 | Hospital information]
+Hospital name: Morning Star Smart Hospital, abbreviated MSSH.
+Address: No. 88, Jiankang Road, Zhihui District, Taipei.
+Main switchboard: 02-2788-8800. Staffed information desk: extension 1100.
+Appointment line: 02-2788-8811. Emergency Department contact: 02-2788-8899.
+Customer service email: service@mssh-demo.example. Website: www.mssh-demo.example.
+Main facilities: Outpatient Building, Medical Building and Emergency Department.
+The main entrance is open daily from 06:30 to 22:00. From 22:00 to 06:30 the following morning, use the emergency entrance on the east side of the Medical Building.
+The Emergency Department operates 24 hours a day throughout the year.

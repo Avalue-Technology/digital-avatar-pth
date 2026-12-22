@@ -1,0 +1,2 @@
+[KB-023 | Route from the Front Desk to a guest room]
+Start: the Level 1 Front Desk after check-in. Face the lobby and turn left toward the Concierge. Guest Elevator G is beside the Concierge, behind the room-key gate. Tap the valid room key, take Guest Elevator G to the assigned floor on Levels 5 to 12, then follow the room-number range signs. Do not use Parking Elevator P; it serves only B2, B1 and Level 1.

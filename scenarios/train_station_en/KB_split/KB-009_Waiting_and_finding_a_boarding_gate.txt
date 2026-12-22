@@ -1,0 +1,5 @@
+【KB-009｜Waiting and finding a boarding gate】
+Level 2 has waiting areas A/B and gates A1/A2/B1/B2.
+Use your train number and travel date to check the departures board for the waiting area, boarding gate, boarding status and platform.
+A coach number or destination alone does not identify a gate.
+Assignments can change: use timestamped live data, the departures board and staff instructions. Without live data the avatar can explain how to check, but cannot assign a gate to your journey.

@@ -1,0 +1,93 @@
+{
+  "scenarios": {
+    "hotel_en": {
+      "kb_name": "Hotel-en-v1",
+      "prompt": "System_Prompt_en.txt",
+      "kb_document_count": 30,
+      "skin_name": "Hotel_Avatar_en",
+      "video": "hotel_avatar_en_1280x720_25fps.mp4",
+      "video_sha256": "05476497cec933bad4e97d0fa59840b22014c892a9198b1cc95c743ef91d1145"
+    },
+    "hotel_zh_cn": {
+      "kb_name": "Hotel-zh-CN-v1",
+      "prompt": "System_Prompt_zh-CN.txt",
+      "kb_document_count": 30,
+      "skin_name": "Hotel_Avatar_zh",
+      "video": "hotel_avatar_zh_1280x720_25fps.mp4",
+      "video_sha256": "0e3cb13c1569df8f993507cd1f3a0211fab27d28a26db7e333b785b863a23bff"
+    },
+    "hospital_en": {
+      "kb_name": "Hospital-en-v1",
+      "prompt": "System_Prompt_en.txt",
+      "kb_document_count": 31,
+      "skin_name": "Hospital_Avatar_en",
+      "video": "hospital_avatar_en_1280x720_25fps.mp4",
+      "video_sha256": "0b7e2f8c17fb2478b9a7c5eadf932d499be8542a3539d371d690066880169c39"
+    },
+    "hospital_zh_tw": {
+      "kb_name": "MSSH-KB-v4-split",
+      "prompt": "MSSH_System_Prompt_ZH-TW.txt",
+      "kb_document_count": 31,
+      "skin_name": "Hospital_Avatar_zh",
+      "video": "hospital_avatar_zh_1280x720_25fps.mp4",
+      "video_sha256": "00c173831d7d4b1c7c9e5890fbcd78b969fe8b38650177d99151e2f3b3c50bbc"
+    },
+    "train_station_en": {
+      "kb_name": "Train-Station-en-v1.1",
+      "prompt": "System_Prompt_en_v1.2.txt",
+      "kb_document_count": 32,
+      "skin_name": "Train_Station_Avatar_en",
+      "video": "train_station_avatar_en_1280x720_25fps.mp4",
+      "video_sha256": "3aec77517d00119a86ab557976d8776346e2fd7f4ca8ed6d21b28974096f584a"
+    },
+    "train_station_zh_cn": {
+      "kb_name": "Train-Station-zh-CN-v1.1",
+      "prompt": "System_Prompt_zh-CN_v1.4.txt",
+      "kb_document_count": 32,
+      "skin_name": "Train_Station_Avatar_zh",
+      "video": "train_station_avatar_zh_1280x720_25fps.mp4",
+      "video_sha256": "328abfb05ea53521e2f8d1871e28f3cbcd7d737441ce2a3b4ababa1fb11ed8af"
+    }
+  },
+  "model_defaults": {
+    "wake-word-detection": {
+      "name": "alexa_v0.1.onnx",
+      "device": "cpu"
+    },
+    "vectordb": {
+      "name": "default",
+      "device": "CPU"
+    },
+    "text-to-speech": {
+      "name": "kokoro",
+      "device": "CPU"
+    },
+    "text-generation": {
+      "name": "OpenVINO/Qwen3.5-4B-int4-ov",
+      "device": "GPU",
+      "backend": "openvino",
+      "source": "huggingface"
+    },
+    "speech-to-text": {
+      "name": "openai/whisper-medium",
+      "device": "GPU",
+      "source": "huggingface"
+    },
+    "rerank": {
+      "name": "gpustack/bge-reranker-v2-m3-GGUF:Q8_0",
+      "device": "GPU.0",
+      "backend": "llamacpp",
+      "source": "huggingface"
+    },
+    "lipsync": {
+      "name": "Wav2Lip",
+      "device": "NPU"
+    },
+    "embeddings": {
+      "name": "OpenVINO/Qwen3-Embedding-0.6B-int8-ov",
+      "device": "GPU",
+      "backend": "openvino",
+      "source": "huggingface"
+    }
+  }
+}

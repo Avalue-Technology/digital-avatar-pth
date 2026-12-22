@@ -1,0 +1,5 @@
+【KB-012｜Changing a ticket or journey】
+Ticket-change help: Level 1 east-side ticket counters, 05:30–22:30, or supported options in the booking platform.
+Confirm the original train/date and the requested new date or train; the order system determines eligibility.
+Fare differences, fees, deadlines and permitted numbers of changes are not defined in this static guide. Do not invent them.
+After a confirmed change, check the new train, date, origin and gate. The avatar cannot change a ticket or take payment.

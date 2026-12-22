@@ -1,0 +1,17 @@
+{
+  "description": "Extension example: B1/B2 are station identifiers, not implicitly basement floors. Validate with station KB before exhibition use.",
+  "bare_basement_floors": false,
+  "floor_suffix": "楼",
+  "clock_hour": "点",
+  "terms": {
+    "Starbridge Central Station": "星桥中央站",
+    "Digital Avatar": "数字人",
+    "QR Code": "二维码",
+    "Wi-Fi": "无线网络",
+    "WiFi": "无线网络",
+    "App": "应用程序",
+    "AI": "人工智能",
+    "TTS": "语音合成",
+    "STT": "语音识别"
+  }
+}

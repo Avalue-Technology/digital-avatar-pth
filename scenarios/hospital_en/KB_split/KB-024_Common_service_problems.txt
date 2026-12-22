@@ -1,0 +1,6 @@
+[KB-024 | Common service problems]
+1. Appointment record not found: confirm the date and specialty, then use a secure terminal for verification. If still unresolved, contact the staffed appointment counter.
+2. Queue number has passed: report to the clinic nursing station. Staff arrange the next steps according to the clinic's progress.
+3. Canceled clinic: alternative dates, doctors and cancellation procedures depend on the system. The clinic nursing station decides about extra same-day appointments.
+4. Missing documents: ask the billing or appointment counter about acceptable alternatives.
+5. Faulty kiosk: note the device number and fault type, then use another nearby kiosk or a staffed counter.

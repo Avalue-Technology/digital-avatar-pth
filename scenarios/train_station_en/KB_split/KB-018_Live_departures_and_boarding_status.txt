@@ -1,0 +1,5 @@
+【KB-018｜Live departures and boarding status】
+Schedules, delays, cancellations, boarding status, gates, platforms and seat availability are live information.
+The avatar may quote a journey-specific result only from an authorized source with a train, travel date, status and update time.
+Without live data, direct passengers to the Level 2 departures board or staff.
+An open station does not mean a train is on time; an old screenshot is not current data. This knowledge base contains no real timetable or fixed train-to-platform table.

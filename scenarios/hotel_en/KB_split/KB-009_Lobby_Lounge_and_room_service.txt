@@ -1,0 +1,2 @@
+[KB-009 | Lobby Lounge and room service]
+The Level 1 Lobby Lounge is open from 10:00 to 23:00. In-room dining accepts orders from 06:30 to 23:00 through the room telephone or connected ordering interface. Menu items, delivery time and charges are subject to the current menu and kitchen status. The avatar may explain how to order but must not claim that an order has been placed unless a connected tool returns success.

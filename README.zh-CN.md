@@ -1,0 +1,117 @@
+# Intel Edge AI Demo Studio 数字人
+
+[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
+
+提供酒店、医院和火车站的本地数字人前台，每个场景都有独立的系统提示词、知识库原文和启动配置。
+
+**当前进度**　已根据现有 Ubuntu 组装源码部署候选包，包含六份启动脚本、六份系统提示词和 186 份知识库原文。发布前需在新 ACS-PTH 上完成安装和断开 WAN 后的启动验证。
+
+## 部署环境
+
+| 项目 | 基准配置 |
+| --- | --- |
+| 机型 | Avalue ACS-PTH |
+| 处理器 | Intel Core Ultra X7 358H |
+| 内存 | 最低 32 GB。需求规格为 DDR5，具体类型以实机物料清单为准。 |
+| 存储 | 至少 256 GB SSD，预留模型下载、转换、前端构建和知识库索引空间。 |
+| 操作系统 | Ubuntu Desktop 24.04.4 LTS，amd64 |
+| 内核和显卡内核驱动 | `6.17.0-29-generic`，`xe` |
+| Intel NPU | `1.33.0.20260529-26625960453~ubuntu24.04` |
+| Intel GPU 和 Level Zero | Intel OpenCL/GPU 运行时 `26.27.39122.14-1~24.04~ppa1`，Level Zero 加载器 `1.27.0-1~24.04~ppa2`。详见 [packages.lock](packages.lock)。 |
+| OpenVINO | 引擎、辅助服务、口型同步和 Piper 使用 `2026.2.1`，STT 和 Kokoro 使用 `2026.2.0`。现有转换环境包含 `2026.2.0rc2`。 |
+| OpenVINO Model Server | `2026.2.0.5e9dcfc46` |
+| Chrome 和 Node.js | Chrome Stable `153.0.8010.52-1`，Node.js `22.18.0` |
+
+## 1. 联网并安装系统依赖
+
+用网线将电脑接到已启用 DHCP 的路由器 LAN 口，首次安装时路由器 WAN 口必须接入互联网。保持联网，直到应用构建、模型下载和转换、知识库向量化、数字人形象创建和联机验收全部完成。
+
+Ubuntu 软件包从官方仓库或对应的 [Ubuntu 软件包快照](https://ubuntu.com/server/docs/how-to/software/snapshot-service/) 获取。GPU 和 Level Zero 驱动使用批准的 Intel 软件源，NPU 驱动参考 [Intel 官方发布](https://github.com/intel/linux-npu-driver/releases/tag/v1.33.0)。固定版本的 Chrome 从已配置的 Chrome 仓库或可信原始安装包档案获取。
+
+在新机添加官方 Intel GPU PPA，并下载 NPU 软件包。历史版本如果已从 APT 下架，请放入本地 `debs/`。参见 [Intel GPU 安装说明](https://dgpu-docs.intel.com/installation-guides/installing-packages-from-the-intel-ppa.html)。
+
+```bash
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl software-properties-common
+sudo add-apt-repository -y ppa:kobuk-team/intel-graphics
+bash scripts/get-npu-debs.sh
+bash scripts/get-chrome-deb.sh
+bash scripts/install-system.sh --check
+bash scripts/install-system.sh --apply
+```
+
+如果软件源中缺少指定版本，将从可信来源取得并核实的 `.deb` 放到本地目录，再将该目录作为两个命令的第二个参数传入。脚本检查包名、版本及架构，再模拟安装。完成后重启进入 `6.17.0-29-generic`，必要时在 GRUB 中选择该内核，并检查当前用户的权限。
+
+```bash
+uname -r
+id -nG
+ls -l /dev/dri/renderD* /dev/accel/accel*
+google-chrome --version
+```
+
+### 在 Ubuntu 上安装 Google Chrome
+
+Ubuntu Desktop 默认不包含 Google Chrome。系统安装脚本通过 APT 安装指定版本的 amd64 Chrome。如果软件源和本地目录没有该版本，脚本会尝试从 Google 下载。也可以在运行系统安装脚本前单独安装 Chrome：
+
+```bash
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl
+bash scripts/get-chrome-deb.sh
+sudo apt-get install ./debs/google-chrome-stable_153.0.8010.52-1_amd64.deb
+google-chrome --version
+xdg-settings set default-web-browser google-chrome.desktop
+xdg-settings get default-web-browser
+```
+
+登录桌面后，以当前桌面用户执行最后两行。自动启动会使用桌面默认浏览器。如果 Google 已停止提供该版本，请从可信档案取得原版安装包。通用的 `current` 下载链接会随发行版本更新。 [Google Chrome installation guide](https://support.google.com/chrome/answer/95346?hl=en).
+
+## 2. 构建应用并下载模型
+
+用桌面用户在已组装的仓库中运行下列命令。应用使用自带的 Node.js 和 Worker 安装流程。参见 [Demo Studio 官方说明](https://github.com/open-edge-platform/edge-developer-kit-reference-scripts/blob/main/samples/ai/edge-ai-demo-studio/README.md)。
+
+```bash
+bash scripts/install-app.sh
+```
+
+首次启动会按现机的设备和模型配置启动八项服务，下载或转换所需模型，并准备默认数字人形象。保持外网连接。参见[模型清单和版本说明](MODELS.md)。
+
+```bash
+DEMO_AUTO_OPEN_BROWSER=false DEMO_STT_LANGUAGE=zh AI_SERVICE_TIMEOUT=1800 bash app/auto_start.sh
+```
+
+## 3. 导入场景并配置自动启动
+
+保持首次启动进程运行，在第二个终端进入仓库并运行下列命令。脚本会校验包内 `avatar-assets/` 的六个 25 fps 原始视频，上传并向量化 186 份知识库文件，生成六套数字人形象，并预加载中英文 Kokoro 音色。
+
+```bash
+app/thirdparty/node/bin/node scripts/provision-scenarios.mjs
+```
+
+导入完成后，在第一个终端按 Ctrl+C 停止首次启动进程。使用桌面用户启动并验证各场景，在 Chrome 允许 `http://localhost:8080` 使用麦克风。可将 `hotel_en` 改为 `scenarios/` 下的其他目录名。
+
+```bash
+python3 scripts/launch-scenario.py hotel_en
+```
+
+| 场景 | 知识库 | 启动脚本 |
+| --- | --- | --- |
+| 酒店英文 | `Hotel-en-v1` | `start_avatar_hotel_en.sh` |
+| 酒店简体中文 | `Hotel-zh-CN-v1` | `start_avatar_hotel_zh_cn.sh` |
+| 医院英文 | `Hospital-en-v1` | `start_avatar_hospital_en.sh` |
+| 医院繁体中文 | `MSSH-KB-v4-split` | `start_avatar_hospital_zh_tw.sh` |
+| 火车站英文 | `Train-Station-en-v1.1` | `start_avatar_train_station_en.sh` |
+| 火车站简体中文 | `Train-Station-zh-CN-v1.1` | `start_avatar_train_station_zh_cn.sh` |
+
+手动验证通过后，可选择一个场景加入 GNOME 登录启动。Ubuntu 自动登录时，Chrome 可能要求解锁 GNOME 密钥环，请在目标电脑上配置。
+
+```bash
+python3 scripts/configure-autostart.py hotel_en
+```
+
+## 4. 保持有线局域网，断开外网运行
+
+联机验证通过后停止 Demo Studio。**只断开路由器的 WAN 外网，电脑仍通过网线连接路由器的 LAN 口，路由器继续开启 DHCP 并给电脑分配内网 IP。** 在 WAN 已断开的条件下重启电脑，重新启动场景。检查数字人连接、唤醒词和中英文语音问答，确认语音识别、知识库检索、生成回答、语音播放和口型同步均可工作。
+
+## 发布验收
+
+此部署包使用现有 Ubuntu 的应用源码与场景原文，首次启动和构建使用从工作区补齐的上游示例视频和界面素材。Qwen3.5 模型的实际文件修订版本仍待确认。新机安装前参见[模型清单](MODELS.md)。
