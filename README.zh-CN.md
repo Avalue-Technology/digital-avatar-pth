@@ -72,6 +72,15 @@ bash scripts/install-system.sh --apply --keep-running-kernel
 
 安装完成后重启，必要时通过 GRUB 选择要运行的内核。用桌面用户登录，确认设备权限及新加入的用户组。应用安装脚本接受当前内核，并检查 GPU 和 NPU 的访问权限。`6.17.0-14-generic` 的运行情况仍需实机验证。
 
+如果软件源缺少旧版 Ubuntu 或显卡软件包，而你希望用当前软件源试装，可加上 `--use-apt-candidates`，由 APT 一起选择 Ubuntu 和显卡软件包的版本。Chrome 和三个 Intel NPU 软件包仍使用 `packages.lock` 中的版本。保留当前内核时，执行以下命令。
+
+```bash
+bash scripts/install-system.sh --check --keep-running-kernel --use-apt-candidates
+bash scripts/install-system.sh --apply --keep-running-kernel --use-apt-candidates
+```
+
+APT 模拟通过后再执行 `--apply`。请将安装版本输出与实机测试结果一并保留。
+
 ```bash
 uname -r
 id -nG

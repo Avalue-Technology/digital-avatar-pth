@@ -8,13 +8,17 @@ if (( $# )); then
     shift
 fi
 keep_running_kernel=false
-if [[ ${1:-} == --keep-running-kernel ]]; then
-    keep_running_kernel=true
+use_apt_candidates=false
+while [[ ${1:-} == --keep-running-kernel || ${1:-} == --use-apt-candidates ]]; do
+    case "$1" in
+        --keep-running-kernel) keep_running_kernel=true ;;
+        --use-apt-candidates) use_apt_candidates=true ;;
+    esac
     shift
-fi
+done
 deb_dir="${1:-$root/debs}"
 if [[ $# -gt 1 || $deb_dir == --* || ( $mode != --check && $mode != --apply ) ]]; then
-    printf 'Usage: bash scripts/install-system.sh [--check|--apply] [--keep-running-kernel] [trusted-deb-directory]\n' >&2
+    printf 'Usage: bash scripts/install-system.sh [--check|--apply] [--keep-running-kernel] [--use-apt-candidates] [trusted-deb-directory]\n' >&2
     exit 2
 fi
 if [[ $EUID -eq 0 ]]; then
@@ -32,6 +36,11 @@ use_locked_package() {
         [[ $keep_running_kernel == false || $1 != linux-*-6.17.0-29-generic ]]
 }
 
+use_pinned_version() {
+    [[ $use_apt_candidates == false || $1 == google-chrome-stable ||
+       $1 == intel-*-npu || $1 == linux-*-6.17.0-29-generic ]]
+}
+
 if [[ $mode == --apply ]]; then
     sudo apt-get update
     if ! command -v curl >/dev/null; then
@@ -40,8 +49,18 @@ if [[ $mode == --apply ]]; then
 fi
 packages=(build-essential ca-certificates curl git jq libxml2 pkg-config unzip wget xdg-utils xz-utils)
 missing=()
+candidate_missing=()
 while read -r package version architecture; do
     use_locked_package "$package" || continue
+    if ! use_pinned_version "$package"; then
+        candidate_version="$(LC_ALL=C apt-cache policy "$package" | awk '$1 == "Candidate:" { print $2 }')"
+        if [[ -n $candidate_version && $candidate_version != '(none)' ]]; then
+            packages+=("$package")
+        else
+            candidate_missing+=("$package")
+        fi
+        continue
+    fi
     installed="$(dpkg-query -W -f='${db:Status-Status} ${Version}' "$package" 2>/dev/null || true)"
     [[ $installed != "installed $version" ]] || continue
     exact="$package=$version"
@@ -72,8 +91,14 @@ while read -r package version architecture; do
 done < "$root/packages.lock"
 
 if (( ${#missing[@]} )); then
-    printf 'Exact versions unavailable in APT and the supplied directory:\n  %s\n' "${missing[@]}" >&2
-    printf 'To fetch the pinned Chrome package, use bash scripts/get-chrome-deb.sh "%s".\n' "$deb_dir" >&2
+    printf 'Exact versions unavailable in APT and the supplied directory:\n' >&2
+    printf '  %s\n' "${missing[@]}" >&2
+fi
+if (( ${#candidate_missing[@]} )); then
+    printf 'Packages without an APT candidate in the configured repositories:\n' >&2
+    printf '  %s\n' "${candidate_missing[@]}" >&2
+fi
+if (( ${#missing[@]} || ${#candidate_missing[@]} )); then
     exit 1
 fi
 
@@ -84,13 +109,16 @@ if [[ $mode == --check ]]; then
 fi
 
 sudo apt-get --no-remove --no-install-recommends install "${packages[@]}"
+printf 'Installed package versions:\n'
 while read -r package version architecture; do
     use_locked_package "$package" || continue
     installed="$(dpkg-query -W -f='${db:Status-Status} ${Version}' "$package")"
-    [[ $installed == "installed $version" ]] || {
+    [[ $installed == installed\ * ]] &&
+        { ! use_pinned_version "$package" || [[ $installed == "installed $version" ]]; } || {
         printf 'Installed version mismatch: %s\n' "$package" >&2
         exit 1
     }
+    printf '  %s %s\n' "$package" "${installed#installed }"
 done < "$root/packages.lock"
 for group in render video; do
     getent group "$group" >/dev/null

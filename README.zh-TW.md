@@ -72,6 +72,15 @@ bash scripts/install-system.sh --apply --keep-running-kernel
 
 安裝完成後重新開機，必要時在 GRUB 選擇要使用的核心。以桌面使用者登入並確認裝置權限和群組。應用程式安裝腳本接受目前執行的核心，並檢查 GPU 和 NPU 存取權限。`6.17.0-14-generic` 的執行狀況仍待實機驗證。
 
+若套件庫缺少指定的舊版 Ubuntu 或 GPU 套件，而你要使用目前套件庫試裝，可加上 `--use-apt-candidates`，讓 APT 一起選擇 Ubuntu 和 GPU 套件的版本。Chrome 和三個 Intel NPU 套件仍採用 `packages.lock` 指定的版本。要保留目前的核心時，使用以下指令。
+
+```bash
+bash scripts/install-system.sh --check --keep-running-kernel --use-apt-candidates
+bash scripts/install-system.sh --apply --keep-running-kernel --use-apt-candidates
+```
+
+APT 模擬通過後再執行 `--apply`。請保留輸出的安裝版本，和實機測試結果一併記錄。
+
 ```bash
 uname -r
 id -nG

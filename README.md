@@ -72,6 +72,15 @@ bash scripts/install-system.sh --apply --keep-running-kernel
 
 After installation, reboot and select the intended kernel in GRUB if needed. Sign in as the desktop user and confirm the devices and new group membership. The application installer checks GPU and NPU access and accepts the running kernel. Operation on `6.17.0-14-generic` still needs hardware validation.
 
+If the older Ubuntu or GPU package versions are unavailable and you are testing with the currently configured APT repositories, add `--use-apt-candidates`. APT selects the Ubuntu and GPU package versions together. Chrome and the three Intel NPU packages still use the versions in `packages.lock`. For a test that keeps the running kernel, use:
+
+```bash
+bash scripts/install-system.sh --check --keep-running-kernel --use-apt-candidates
+bash scripts/install-system.sh --apply --keep-running-kernel --use-apt-candidates
+```
+
+Run `--apply` after the APT simulation passes. Save its installed-version output with your hardware test results.
+
 ```bash
 uname -r
 id -nG
