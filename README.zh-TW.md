@@ -18,7 +18,7 @@
 | 核心與 GPU 核心驅動 | `6.17.0-29-generic`、`xe` |
 | Intel NPU | `1.33.0.20260529-26625960453~ubuntu24.04` |
 | Intel GPU 和 Level Zero | Intel OpenCL/GPU 執行環境 `26.27.39122.14-1~24.04~ppa1`，Level Zero loader `1.27.0-1~24.04~ppa2`。完整基準見 [packages.lock](packages.lock)。 |
-| OpenVINO | 引擎、輔助服務、Lip Sync 和 Piper 使用 `2026.2.1`，STT 和 Kokoro 使用 `2026.2.0`。現有轉換環境包含 `2026.2.0rc2`。 |
+| OpenVINO | 引擎、輔助服務、Lip Sync 和 Piper 使用 `2026.2.1`。STT、Kokoro 及 OVMS、Whisper 模型匯出環境使用 `2026.2.0`，匯出環境使用 OpenVINO Tokenizers `2026.2.0.0`。 |
 | OpenVINO Model Server | `2026.2.0.5e9dcfc46` |
 | Chrome 和 Node.js | Chrome Stable `153.0.8010.52-1`，Node.js `22.18.0` |
 

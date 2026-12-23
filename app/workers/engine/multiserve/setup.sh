@@ -30,8 +30,7 @@ GGUF_PARSER_INSTALL_DIR="engine"
 
 SHARED_OVMS_DIR="../../thirdparty/ovms"
 
-OPTIMUM_EXPORT_MODEL_URL="https://raw.githubusercontent.com/openvinotoolkit/model_server/refs/tags/v2026.2/demos/common/export_models"
-OPTIMUM_EXPORT_MODEL_REQUIREMENTS_URL="requirements.txt"
+source "$(dirname -- "${BASH_SOURCE[0]}")/../../setup-ovms-exporter.sh"
 
 # --- Utility Functions ---
 print_step() {
@@ -266,30 +265,8 @@ provision_ovms() {
     fi
 
     local OPTIMUM_VENV_DIR="$SHARED_OVMS_DIR/lib/optimum_venv"
-    if [[ -d "$OPTIMUM_VENV_DIR" ]]; then
-        print_success "Optimum virtualenv already exists at $OPTIMUM_VENV_DIR. Skipping."
-        return 0
-    fi
-
-    if ! mkdir -p "$OPTIMUM_VENV_DIR"; then
-        print_error "Failed to create directory for Optimum venv in OVMS lib."
-        return 1
-    fi
-
-    echo "Creating Optimum virtualenv at $OPTIMUM_VENV_DIR"
-    if ! "$UV_EXE" venv "$OPTIMUM_VENV_DIR" --clear; then
-        print_error "Failed to create virtualenv for Optimum."
-        return 1
-    fi
-
-    echo "Installing requirements into Optimum venv"
-    if ! "$UV_EXE" pip install --python "$OPTIMUM_VENV_DIR" --prerelease allow --index-strategy unsafe-best-match -r "$OPTIMUM_EXPORT_MODEL_URL/$OPTIMUM_EXPORT_MODEL_REQUIREMENTS_URL"; then
+    if ! setup_ovms_exporter "$UV_EXE" "$OPTIMUM_VENV_DIR" 3.12 "pyarrow<21.0.0"; then
         print_error "Failed to install Optimum requirements into venv at $OPTIMUM_VENV_DIR."
-        return 1
-    fi
-
-    if ! "$UV_EXE" pip install --python "$OPTIMUM_VENV_DIR" datasets "pyarrow<21.0.0"; then
-        print_error "Failed to install into Optimum venv."
         return 1
     fi
     print_success "OVMS setup complete with Optimum export model environment ready at $OPTIMUM_VENV_DIR"

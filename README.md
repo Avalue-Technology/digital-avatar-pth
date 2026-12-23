@@ -18,7 +18,7 @@ The deployment runs a local Digital Avatar for hotel, hospital, and railway stat
 | Kernel and GPU kernel driver | `6.17.0-29-generic`, `xe` |
 | Intel NPU packages | `1.33.0.20260529-26625960453~ubuntu24.04` |
 | Intel GPU and Level Zero | Intel OpenCL/GPU runtime `26.27.39122.14-1~24.04~ppa1`, Level Zero loader `1.27.0-1~24.04~ppa2`. See [packages.lock](packages.lock) for the full baseline. |
-| OpenVINO | `2026.2.1` for the engine, helper, Lip Sync, and Piper, and `2026.2.0` for STT and Kokoro. The existing conversion environments include `2026.2.0rc2`. |
+| OpenVINO | `2026.2.1` for the engine, helper, Lip Sync, and Piper. STT, Kokoro, and the OVMS and Whisper export environments use `2026.2.0`. The export environments use OpenVINO Tokenizers `2026.2.0.0`. |
 | OpenVINO Model Server | `2026.2.0.5e9dcfc46` |
 | Chrome and Node.js | Chrome stable `153.0.8010.52-1`, Node.js `22.18.0` |
 

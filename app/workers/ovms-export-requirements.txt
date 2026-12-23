@@ -1,0 +1,18 @@
+# Based on the OVMS v2026.2 export_models requirements.
+# Use the published 2026.2 wheels in place of the retired RC2 wheels.
+--extra-index-url https://download.pytorch.org/whl/cpu
+optimum-intel @ git+https://github.com/huggingface/optimum-intel.git@d4dd21a3aa89c0671d85b704847ac06a378e761c
+accelerate
+datasets
+diffusers
+einops
+nncf
+numpy
+openvino==2026.2.0
+openvino-tokenizers==2026.2.0.0
+pillow
+requests
+sentence-transformers==5.3.0
+sentencepiece
+torch==2.13.0+cpu
+torchvision==0.28.0+cpu
