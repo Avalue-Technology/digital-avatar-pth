@@ -11,11 +11,6 @@ if [[ ! -r $app/setup.sh || ! -r $app/frontend/package-lock.json || ! -s $app/de
     printf 'The packaged application source and deployment presets must be assembled first.\n' >&2
     exit 1
 fi
-if [[ $(uname -r) != 6.17.0-29-generic ]]; then
-    printf 'Boot Linux 6.17.0-29-generic before building this deployment.\n' >&2
-    exit 1
-fi
-
 shopt -s nullglob
 gpu=(/dev/dri/renderD*)
 npu=(/dev/accel/accel*)

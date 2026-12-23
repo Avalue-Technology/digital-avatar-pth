@@ -61,7 +61,16 @@ bash scripts/install-system.sh --check
 bash scripts/install-system.sh --apply
 ```
 
-若套件庫缺少指定版本，將從可信來源取得並核對的 `.deb` 放到本機資料夾，再將資料夾路徑當作兩個指令的第二個參數。腳本比對套件名稱、版本及架構，再模擬安裝。完成後重新開機進入 `6.17.0-29-generic`，必要時在 GRUB 選擇該核心，並確認目前桌面使用者的裝置權限。
+若套件庫缺少指定版本，將從可信來源取得並核對的 `.deb` 放到本機資料夾，再將資料夾路徑當作兩個指令的最後一個參數。腳本比對套件名稱、版本及架構，再模擬安裝。
+
+如果要保留目前的核心，例如 `6.17.0-14-generic`，請在檢查和安裝時加上以下選項。腳本會略過五個指定的 `6.17.0-29-generic` 核心套件，GPU、NPU、韌體及其他套件的要求仍適用。
+
+```bash
+bash scripts/install-system.sh --check --keep-running-kernel
+bash scripts/install-system.sh --apply --keep-running-kernel
+```
+
+安裝完成後重新開機，必要時在 GRUB 選擇要使用的核心。以桌面使用者登入並確認裝置權限和群組。應用程式安裝腳本接受目前執行的核心，並檢查 GPU 和 NPU 存取權限。`6.17.0-14-generic` 的執行狀況仍待實機驗證。
 
 ```bash
 uname -r

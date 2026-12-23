@@ -61,7 +61,16 @@ bash scripts/install-system.sh --check
 bash scripts/install-system.sh --apply
 ```
 
-Historical versions may be absent from current repositories. If the check reports an unavailable exact version, obtain the verified `.deb` from a trusted source, place it in a local directory, and pass that directory as the second argument to both commands. The check compares package name, version, and architecture before simulating the transaction. Package authenticity should be verified against the publisher or approved archive before supplying local files. Reboot and select `6.17.0-29-generic` in GRUB if needed. Sign in as the desktop user and confirm the devices and new group membership.
+Historical versions may be absent from current repositories. If the check reports an unavailable exact version, obtain the verified `.deb` from a trusted source, place it in a local directory, and pass that directory as the last argument to both commands. The check compares package name, version, and architecture before simulating the transaction. Package authenticity should be verified against the publisher or approved archive before supplying local files.
+
+To install while retaining the running kernel, such as `6.17.0-14-generic`, run the system check and install with the following option. It skips the five pinned `6.17.0-29-generic` kernel packages. GPU, NPU, firmware, and other package requirements still apply.
+
+```bash
+bash scripts/install-system.sh --check --keep-running-kernel
+bash scripts/install-system.sh --apply --keep-running-kernel
+```
+
+After installation, reboot and select the intended kernel in GRUB if needed. Sign in as the desktop user and confirm the devices and new group membership. The application installer checks GPU and NPU access and accepts the running kernel. Operation on `6.17.0-14-generic` still needs hardware validation.
 
 ```bash
 uname -r

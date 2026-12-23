@@ -61,7 +61,16 @@ bash scripts/install-system.sh --check
 bash scripts/install-system.sh --apply
 ```
 
-如果软件源中缺少指定版本，将从可信来源取得并核实的 `.deb` 放到本地目录，再将该目录作为两个命令的第二个参数传入。脚本检查包名、版本及架构，再模拟安装。完成后重启进入 `6.17.0-29-generic`，必要时在 GRUB 中选择该内核，并检查当前用户的权限。
+如果软件源中缺少指定版本，将从可信来源取得并核实的 `.deb` 放到本地目录，再将该目录作为两个命令的最后一个参数。脚本检查包名、版本及架构，再模拟安装。
+
+如果希望保留当前内核，例如 `6.17.0-14-generic`，检查和安装时加上以下选项。脚本会跳过五个固定的 `6.17.0-29-generic` 内核包，GPU、NPU、固件及其他软件包的要求仍然适用。
+
+```bash
+bash scripts/install-system.sh --check --keep-running-kernel
+bash scripts/install-system.sh --apply --keep-running-kernel
+```
+
+安装完成后重启，必要时通过 GRUB 选择要运行的内核。用桌面用户登录，确认设备权限及新加入的用户组。应用安装脚本接受当前内核，并检查 GPU 和 NPU 的访问权限。`6.17.0-14-generic` 的运行情况仍需实机验证。
 
 ```bash
 uname -r
