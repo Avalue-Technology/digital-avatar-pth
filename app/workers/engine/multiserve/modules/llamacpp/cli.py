@@ -4,6 +4,8 @@
 import yaml
 import sys
 import os
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Dict, Any, List, Generator
 
 sys.path.append(os.path.dirname(__file__))
@@ -83,32 +85,34 @@ class LlamaManagerCLI:
             "model_hub_endpoint": "https://huggingface.co/",
         }
 
+        config_path = Path(self.config_path)
         try:
-            with open(self.config_path, "r") as f:
-                return yaml.safe_load(f)
+            config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
         except FileNotFoundError:
-            try:
-                with open(self.config_path, "w") as f:
-                    yaml.dump(default_config, f, sort_keys=False)
-                return default_config
-            except Exception as e:
-                print(
-                    f"Error: Failed to create default config file {self.config_path}: {e}",
-                    file=sys.stderr,
-                )
-                sys.exit(1)
-        except yaml.YAMLError as e:
-            print(
-                f"Error: Failed to parse YAML file {self.config_path}: {e}",
-                file=sys.stderr,
-            )
-            sys.exit(1)
-        except Exception as e:
-            print(
-                f"Error: Unexpected error while loading config file {self.config_path}: {e}",
-                file=sys.stderr,
-            )
-            sys.exit(1)
+            config = None
+        except (OSError, UnicodeError, yaml.YAMLError) as error:
+            raise RuntimeError(f"Could not read Multiserve config {config_path}: {error}") from error
+        if config is None:
+            # Treat a missing or empty file as first-run state. Do not write
+            # from here, as several services can initialize concurrently.
+            return default_config
+        if not isinstance(config, dict):
+            raise ValueError(f"Multiserve config {config_path} must be a YAML mapping")
+        return config
+
+    def _save_config(self):
+        config_path = Path(self.config_path)
+        temporary_path = None
+        try:
+            with NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=config_path.parent, delete=False
+            ) as temporary:
+                temporary_path = Path(temporary.name)
+                yaml.safe_dump(self.config, temporary, sort_keys=False)
+            temporary_path.replace(config_path)
+        finally:
+            if temporary_path is not None:
+                temporary_path.unlink(missing_ok=True)
 
     def _update_active_model_in_config(
         self,
@@ -134,8 +138,7 @@ class LlamaManagerCLI:
         self.config["active_models"][task]["n_gpu_layers"] = kwargs.get("n_gpu_layers")
 
         try:
-            with open(self.config_path, "w") as f:
-                yaml.dump(self.config, f, sort_keys=False)
+            self._save_config()
         except Exception as e:
             print(f"Failed to write updated config.yaml: {e}")
 
