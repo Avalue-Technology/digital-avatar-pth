@@ -22,6 +22,27 @@ The deployment runs a local Digital Avatar for hotel, hospital, and railway stat
 | OpenVINO Model Server | `2026.2.0.5e9dcfc46` |
 | Chrome and Node.js | Chrome stable `153.0.8010.52-1`, Node.js `22.18.0` |
 
+## 0. Get the source on Ubuntu
+
+On the target Ubuntu PC, clone the current source from the public `main` branch.
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git
+git clone --branch main https://github.com/Avalue-Technology/digital-avatar-pth.git "$HOME/digital-avatar-pth"
+cd "$HOME/digital-avatar-pth"
+ls scripts/install-system.sh
+```
+
+Run the remaining installation commands from the cloned directory. If you prefer the fixed release package, open [Digital Avatar Releases](https://github.com/Avalue-Technology/digital-avatar-pth/releases/tag/v0.1.0-rc.1), download `digital-avatar-acs-pth-source.tar.gz` from **Assets**, and save it to your Ubuntu home directory. Then run:
+
+```bash
+tar -xzf "$HOME/digital-avatar-acs-pth-source.tar.gz" -C "$HOME"
+cd "$HOME/digital-avatar-acs-pth"
+```
+
+Run the remaining installation commands from the extracted directory.
+
 ## 1. Connect the PC and install system packages
 
 Use wired Ethernet from the PC to a LAN port on a router with DHCP enabled. Connect the router's WAN port to the Internet for the entire first installation. Keep the Internet connection until the app builds, all required model downloads and conversions finish, the knowledge bases are embedded, the avatar skins are created, and online testing passes.

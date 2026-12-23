@@ -22,6 +22,27 @@
 | OpenVINO Model Server | `2026.2.0.5e9dcfc46` |
 | Chrome 和 Node.js | Chrome Stable `153.0.8010.52-1`，Node.js `22.18.0` |
 
+## 0. 在 Ubuntu 获取源码
+
+在目标 Ubuntu 电脑上，直接克隆公开仓库 `main` 分支的当前源码。
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git
+git clone --branch main https://github.com/Avalue-Technology/digital-avatar-pth.git "$HOME/digital-avatar-pth"
+cd "$HOME/digital-avatar-pth"
+ls scripts/install-system.sh
+```
+
+后续安装命令都在克隆目录中执行。如果需要固定版本，打开 [Digital Avatar Releases](https://github.com/Avalue-Technology/digital-avatar-pth/releases/tag/v0.1.0-rc.1)，从 **Assets** 下载 `digital-avatar-acs-pth-source.tar.gz`，放到 Ubuntu 用户主目录，再执行以下命令。
+
+```bash
+tar -xzf "$HOME/digital-avatar-acs-pth-source.tar.gz" -C "$HOME"
+cd "$HOME/digital-avatar-acs-pth"
+```
+
+后续安装命令都在解压后的目录中执行。
+
 ## 1. 联网并安装系统依赖
 
 用网线将电脑接到已启用 DHCP 的路由器 LAN 口，首次安装时路由器 WAN 口必须接入互联网。保持联网，直到应用构建、模型下载和转换、知识库向量化、数字人形象创建和联机验收全部完成。
