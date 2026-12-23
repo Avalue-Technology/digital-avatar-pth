@@ -29,11 +29,6 @@ for class in gpu npu; do
     fi
     unset -n devices
 done
-if [[ -e $app/frontend/.env || -e $app/frontend/db.sqlite ]]; then
-    printf 'Application state already exists. Setup regenerates the frontend secret. Use a fresh checkout or preserve the existing state before rerunning.\n' >&2
-    exit 1
-fi
-
 cd "$app"
 chmod +x ./auto_start.sh ./start.sh
 bash ./setup.sh --verbose

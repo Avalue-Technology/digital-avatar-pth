@@ -39,12 +39,13 @@ SOURCE_NAMES = {
 SKIP_DIRS = {
     ".git", ".next", ".pytest_cache", ".cache", ".mypy_cache", ".codex-backups",
     ".ssh", ".aws", ".gnupg", ".config", ".npm", ".huggingface", "faissdb",
-    ".venv", "venv", "node_modules", "thirdparty", "logs", "__pycache__",
+    ".venv", "venv", "node_modules", "thirdparty", "__pycache__",
     "backups", "cache", "model_cache", "modelcache", "checkpoints",
 }
 SKIP_TREES = {
     "workers/vectordb/data", "workers/lipsync/data/avatars",
     "workers/lipsync/tmp", "frontend/.next", "electron/dist", "models",
+    "logs", "workers/engine/multiserve/logs", "workers/vectordb/logs", "electron/logs",
 }
 KB_EXTS = {".txt", ".md", ".csv", ".json", ".html", ".docx", ".pdf", ".xlsx"}
 MAX_BYTES = 10 * 1024 * 1024

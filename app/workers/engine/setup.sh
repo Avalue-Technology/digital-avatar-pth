@@ -18,12 +18,11 @@ run_child_setup() {
     fi
 
     echo "Running setup for: $child_name"
-    chmod +x "$setup_script"
     cd "$child_dir" || {
         echo "ERROR: Failed to cd into $child_dir"
         return 1
     }
-    ./setup.sh
+    bash "$setup_script"
     cd "$SCRIPT_DIR" || {
         echo "ERROR: Failed to return to $SCRIPT_DIR"
         return 1
