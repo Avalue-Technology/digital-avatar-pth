@@ -37,6 +37,11 @@ test -r frontend/.next/BUILD_ID
 stt="$app/workers/speech-to-text"
 uv="$app/workers/thirdparty/uv/uv"
 (
+    cd "$app/workers/lipsync"
+    "$uv" sync --frozen
+)
+bash "$root/scripts/install-lipsync-npu-libs.sh"
+(
     cd "$stt"
     "$uv" sync --frozen
 )

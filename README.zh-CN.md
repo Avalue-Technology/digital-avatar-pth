@@ -114,6 +114,8 @@ bash scripts/install-app.sh
 
 应用安装会将经过测试的 Intel XPU-SMI 1.3.6 解包到 `app/thirdparty`。Demo Studio 启动服务时会优先使用该版本。已安装应用的电脑更新仓库后，运行一次 `bash scripts/install-xpu-smi.sh` 即可补齐。
 
+安装脚本还会准备 Lipsync 的 Python 环境，并从已安装的 `intel-driver-compiler-npu` 软件包补齐 NPU 编译器和加载库。已安装应用的电脑可以运行 `bash scripts/install-lipsync-npu-libs.sh` 补齐这两个库。
+
 首次启动会按现机的设备和模型配置启动八项服务，下载或转换所需模型，并准备默认数字人形象。保持外网连接。参见[模型清单和版本说明](MODELS.md)。
 
 ```bash

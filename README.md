@@ -114,6 +114,8 @@ bash scripts/install-app.sh
 
 The installer extracts the tested Intel XPU-SMI 1.3.6 build into `app/thirdparty`. Demo Studio gives it priority when launching services. On an existing installation, run `bash scripts/install-xpu-smi.sh` once after updating the repository.
 
+The installer also prepares the Lipsync Python environment and supplies its NPU compiler and loader from the installed `intel-driver-compiler-npu` package. On an existing installation, run `bash scripts/install-lipsync-npu-libs.sh` to add the libraries to the Lipsync environment.
+
 The bootstrap starts all eight workers with the captured device and model settings. It downloads or converts missing models and prepares the default sample skin. Keep WAN connected. See the [model inventory and version caveats](MODELS.md).
 
 ```bash
