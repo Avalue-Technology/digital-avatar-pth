@@ -121,6 +121,7 @@ bash scripts/install-app.sh
 首次启动会按现机的设备和模型配置启动八项服务，下载或转换所需模型，并准备默认数字人形象。保持外网连接。参见[模型清单和版本说明](MODELS.md)。
 
 ```bash
+cd "$HOME/digital-avatar-pth" &&
 DEMO_AUTO_OPEN_BROWSER=false DEMO_STT_LANGUAGE=zh AI_SERVICE_TIMEOUT=1800 bash app/auto_start.sh
 ```
 
@@ -129,27 +130,36 @@ DEMO_AUTO_OPEN_BROWSER=false DEMO_STT_LANGUAGE=zh AI_SERVICE_TIMEOUT=1800 bash a
 保持首次启动进程运行，在第二个终端进入仓库并运行下列命令。脚本会校验包内 `avatar-assets/` 的六个 25 fps 原始视频，上传并向量化 186 份知识库文件，生成六套数字人形象，并预加载中英文 Kokoro 音色。
 
 ```bash
+cd "$HOME/digital-avatar-pth" &&
 app/thirdparty/node/bin/node scripts/provision-scenarios.mjs
 ```
 
-导入完成后，在第一个终端按 Ctrl+C 停止首次启动进程。使用桌面用户启动并验证各场景，在 Chrome 允许 `http://localhost:8080` 使用麦克风。可将 `hotel_en` 改为 `scenarios/` 下的其他目录名。
+导入完成后，在第一个终端按 Ctrl+C 停止首次启动进程。然后在 Ubuntu 桌面的终端中运行以下完整命令，启动酒店英文场景。AI 服务就绪后会打开 Google Chrome。出现提示时，请允许 `http://localhost:8080` 使用麦克风。
 
 ```bash
-python3 scripts/launch-scenario.py hotel_en
+cd "$HOME/digital-avatar-pth" &&
+AI_SERVICE_TIMEOUT=1800 python3 scripts/launch-scenario.py hotel_en
 ```
 
-| 场景 | 知识库 | 启动脚本 |
-| --- | --- | --- |
-| 酒店英文 | `Hotel-en-v1` | `start_avatar_hotel_en.sh` |
-| 酒店简体中文 | `Hotel-zh-CN-v1` | `start_avatar_hotel_zh_cn.sh` |
-| 医院英文 | `Hospital-en-v1` | `start_avatar_hospital_en.sh` |
-| 医院繁体中文 | `MSSH-KB-v4-split` | `start_avatar_hospital_zh_tw.sh` |
-| 火车站英文 | `Train-Station-en-v1.1` | `start_avatar_train_station_en.sh` |
-| 火车站简体中文 | `Train-Station-zh-CN-v1.1` | `start_avatar_train_station_zh_cn.sh` |
+`AI_SERVICE_TIMEOUT=1800` 将每批 AI 服务的启动等待上限设为 1,800 秒（30 分钟）。要启动其他场景，请把命令末尾的 `hotel_en` 换成下表**场景参数**列中的值。如果仓库克隆到了其他位置，请将 `cd` 后面的路径改为实际路径。
+
+| 场景 | 场景参数 | 知识库 | 启动脚本 |
+| --- | --- | --- | --- |
+| 酒店英文 | `hotel_en` | `Hotel-en-v1` | `start_avatar_hotel_en.sh` |
+| 酒店简体中文 | `hotel_zh_cn` | `Hotel-zh-CN-v1` | `start_avatar_hotel_zh_cn.sh` |
+| 医院英文 | `hospital_en` | `Hospital-en-v1` | `start_avatar_hospital_en.sh` |
+| 医院繁体中文 | `hospital_zh_tw` | `MSSH-KB-v4-split` | `start_avatar_hospital_zh_tw.sh` |
+| 火车站英文 | `train_station_en` | `Train-Station-en-v1.1` | `start_avatar_train_station_en.sh` |
+| 火车站简体中文 | `train_station_zh_cn` | `Train-Station-zh-CN-v1.1` | `start_avatar_train_station_zh_cn.sh` |
+
+**中文场景。** 使用简体或繁体中文场景前，请确认 Ubuntu 桌面已安装对应的语言支持和字体，以便 Chrome 正确显示中文。联网时打开**语言支持**，通过**安装/移除语言**添加所需的中文版本。需要用键盘输入中文时，再添加对应的输入源。Ubuntu 桌面的显示语言可以继续使用英文。[Ubuntu 语言安装指南](https://help.ubuntu.com/stable/ubuntu-help/prefs-language-install.html.zh-CN)。
 
 手动验证通过后，可选择一个场景加入 GNOME 登录启动。Ubuntu 自动登录时，Chrome 可能要求解锁 GNOME 密钥环，请在目标电脑上配置。
 
+配置 GNOME 登录启动时，请使用表中的同一场景参数。手动启动命令中的 `AI_SERVICE_TIMEOUT` 仅对该次启动生效。
+
 ```bash
+cd "$HOME/digital-avatar-pth" &&
 python3 scripts/configure-autostart.py hotel_en
 ```
 

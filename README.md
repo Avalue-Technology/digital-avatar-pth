@@ -121,6 +121,7 @@ The installer also prepares the Lipsync Python environment and supplies its NPU 
 The bootstrap starts all eight workers with the captured device and model settings. It downloads or converts missing models and prepares the default sample skin. Keep WAN connected. See the [model inventory and version caveats](MODELS.md).
 
 ```bash
+cd "$HOME/digital-avatar-pth" &&
 DEMO_AUTO_OPEN_BROWSER=false DEMO_STT_LANGUAGE=zh AI_SERVICE_TIMEOUT=1800 bash app/auto_start.sh
 ```
 
@@ -129,27 +130,36 @@ DEMO_AUTO_OPEN_BROWSER=false DEMO_STT_LANGUAGE=zh AI_SERVICE_TIMEOUT=1800 bash a
 While the bootstrap is running, open a second terminal in the repository and run the command below. It verifies the six 25 fps videos included in `avatar-assets/`, uploads and embeds the 186 KB files, generates the six skins, and preloads English and Chinese Kokoro voices.
 
 ```bash
+cd "$HOME/digital-avatar-pth" &&
 app/thirdparty/node/bin/node scripts/provision-scenarios.mjs
 ```
 
-When provisioning completes, press Ctrl+C in the bootstrap terminal. Launch and test each scenario from the Ubuntu desktop, then allow microphone access for `http://localhost:8080` in Chrome. Replace `hotel_en` with another directory name under `scenarios/`.
+When provisioning completes, press Ctrl+C in the bootstrap terminal. In a terminal on the Ubuntu desktop, run the following command to start the English hotel scenario. Google Chrome opens when the AI services are ready. When prompted, allow microphone access for `http://localhost:8080`.
 
 ```bash
-python3 scripts/launch-scenario.py hotel_en
+cd "$HOME/digital-avatar-pth" &&
+AI_SERVICE_TIMEOUT=1800 python3 scripts/launch-scenario.py hotel_en
 ```
 
-| Scenario | Knowledge base | Launcher |
-| --- | --- | --- |
-| Hotel / English | `Hotel-en-v1` | `start_avatar_hotel_en.sh` |
-| Hotel / Simplified Chinese | `Hotel-zh-CN-v1` | `start_avatar_hotel_zh_cn.sh` |
-| Hospital / English | `Hospital-en-v1` | `start_avatar_hospital_en.sh` |
-| Hospital / Traditional Chinese | `MSSH-KB-v4-split` | `start_avatar_hospital_zh_tw.sh` |
-| Railway station / English | `Train-Station-en-v1.1` | `start_avatar_train_station_en.sh` |
-| Railway station / Simplified Chinese | `Train-Station-zh-CN-v1.1` | `start_avatar_train_station_zh_cn.sh` |
+`AI_SERVICE_TIMEOUT=1800` gives each batch of AI services up to 1,800 seconds (30 minutes) to start. To launch another scenario, replace the final argument `hotel_en` with a value from the **Scenario argument** column. If you cloned the repository elsewhere, use its actual path in the `cd` command.
+
+| Scenario | Scenario argument | Knowledge base | Launcher |
+| --- | --- | --- | --- |
+| Hotel / English | `hotel_en` | `Hotel-en-v1` | `start_avatar_hotel_en.sh` |
+| Hotel / Simplified Chinese | `hotel_zh_cn` | `Hotel-zh-CN-v1` | `start_avatar_hotel_zh_cn.sh` |
+| Hospital / English | `hospital_en` | `Hospital-en-v1` | `start_avatar_hospital_en.sh` |
+| Hospital / Traditional Chinese | `hospital_zh_tw` | `MSSH-KB-v4-split` | `start_avatar_hospital_zh_tw.sh` |
+| Railway station / English | `train_station_en` | `Train-Station-en-v1.1` | `start_avatar_train_station_en.sh` |
+| Railway station / Simplified Chinese | `train_station_zh_cn` | `Train-Station-zh-CN-v1.1` | `start_avatar_train_station_zh_cn.sh` |
+
+**Chinese scenarios.** Before running a Simplified or Traditional Chinese scenario, make sure Ubuntu Desktop has the corresponding language support and fonts so Chrome can display Chinese text. While online, open **Language Support** and use **Install / Remove Languages** to add the Chinese variant you need. Add the matching input source if you want to type in Chinese. The Ubuntu desktop display language can stay in English. [Ubuntu language installation guide](https://help.ubuntu.com/stable/ubuntu-help/prefs-language-install.html.en).
 
 Optional GNOME autostart after manual validation. Install one launcher for the scenario you want at each login. Chrome may request the GNOME keyring password during automatic login. Configure the keyring on the target machine.
 
+Use the same scenario argument from the table when configuring GNOME autostart. The `AI_SERVICE_TIMEOUT` setting in the manual launch command applies only to that launch.
+
 ```bash
+cd "$HOME/digital-avatar-pth" &&
 python3 scripts/configure-autostart.py hotel_en
 ```
 
