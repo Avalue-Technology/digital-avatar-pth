@@ -112,6 +112,8 @@ From the assembled repository, run the application stage as the desktop user. Th
 bash scripts/install-app.sh
 ```
 
+The installer extracts the tested Intel XPU-SMI 1.3.6 build into `app/thirdparty`. Demo Studio gives it priority when launching services. On an existing installation, run `bash scripts/install-xpu-smi.sh` once after updating the repository.
+
 The bootstrap starts all eight workers with the captured device and model settings. It downloads or converts missing models and prepares the default sample skin. Keep WAN connected. See the [model inventory and version caveats](MODELS.md).
 
 ```bash

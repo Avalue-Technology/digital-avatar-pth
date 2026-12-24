@@ -29,6 +29,7 @@ for class in gpu npu; do
     fi
     unset -n devices
 done
+bash "$root/scripts/install-xpu-smi.sh"
 cd "$app"
 chmod +x ./auto_start.sh ./start.sh
 bash ./setup.sh --verbose

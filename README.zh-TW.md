@@ -112,6 +112,8 @@ xdg-settings get default-web-browser
 bash scripts/install-app.sh
 ```
 
+應用程式安裝會將已測試的 Intel XPU-SMI 1.3.6 解壓到 `app/thirdparty`。Demo Studio 啟動服務時會優先使用該版本。已安裝的電腦更新儲存庫後，執行一次 `bash scripts/install-xpu-smi.sh` 即可補齊。
+
 首次啟動依實機的裝置與模型設定啟動八項服務，下載或轉換所需模型並建立預設 Avatar。請維持外網連線。參見[模型清單及版本說明](MODELS.md)。
 
 ```bash

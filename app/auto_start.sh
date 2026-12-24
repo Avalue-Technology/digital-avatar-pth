@@ -11,6 +11,14 @@ if [ ! -d "$NODE_PATH" ] || [ ! -d "$FRONTEND_DIR" ]; then
     exit 1
 fi
 export PATH="$NODE_PATH:$PATH"
+XPU_SMI_BIN_DIR="$SCRIPT_DIR/thirdparty/xpu-smi-1.3.6/usr/bin"
+if [ -x "$XPU_SMI_BIN_DIR/xpu-smi" ]; then
+    export PATH="$XPU_SMI_BIN_DIR:$PATH"
+    printf 'XPU-SMI 1.3.6: %s/xpu-smi\n' "$XPU_SMI_BIN_DIR"
+elif [ -f "$SCRIPT_DIR/../scripts/install-xpu-smi.sh" ]; then
+    echo "Error: XPU-SMI 1.3.6 is missing. Run bash scripts/install-xpu-smi.sh from the repository root." >&2
+    exit 1
+fi
 if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
     echo "Error: node and npm must be available. Run setup.sh first." >&2
     exit 1
