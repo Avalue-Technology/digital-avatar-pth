@@ -98,11 +98,11 @@ sudo apt-get install -y ca-certificates curl
 bash scripts/get-chrome-deb.sh
 sudo apt-get install ./debs/google-chrome-stable_153.0.8010.52-1_amd64.deb
 google-chrome --version
-xdg-settings set default-web-browser google-chrome.desktop
-xdg-settings get default-web-browser
 ```
 
-登入桌面後，以目前的桌面使用者執行最後兩行。自動啟動會使用桌面預設瀏覽器。若 Google 已停止提供指定版本，請從可信來源取得原始安裝包。通用的 `current` 下載連結會隨正式版本更新。 [Google Chrome installation guide](https://support.google.com/chrome/answer/95346?hl=en).
+場景啟動腳本與 GNOME 自動啟動會在 AI 服務就緒後直接開啟 Google Chrome。桌面預設瀏覽器設定可照常保留。若找不到 Chrome，啟動腳本會顯示展示網址，供手動開啟。
+
+若 Google 已停止提供指定版本，請從可信來源取得原始安裝包。通用的 `current` 下載連結會隨正式版本更新。 [Google Chrome installation guide](https://support.google.com/chrome/answer/95346?hl=en).
 
 ## 2. 建置應用程式並下載模型
 

@@ -28,8 +28,8 @@ export DEMO_STUDIO_ROOT="$SCRIPT_DIR"
 usage() {
     cat <<'USAGE'
 Usage:
-  ./auto_start.sh
-  ./auto_start.sh --scenario hospital|train-station|hotel \
+  bash auto_start.sh
+  bash auto_start.sh --scenario hospital|train-station|hotel \
     --system-prompt-file /absolute/path/prompt.txt --kb-id POSITIVE_INTEGER \
     [--kb-name "Expected knowledge base name"] \
     [--automatic-voice true|false] [--opencc off|zh-TW|zh-CN]
@@ -224,6 +224,11 @@ for variable in DEMO_AUTO_OPEN_BROWSER DEMO_AVATAR_AUTO_CONNECT; do
 done
 echo "Open Digital Avatar after startup: $DEMO_AUTO_OPEN_BROWSER"
 echo "Connect Digital Avatar automatically: $DEMO_AVATAR_AUTO_CONNECT"
+
+if [ "$DEMO_AUTO_OPEN_BROWSER" = true ]; then
+    DEMO_CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || true)"
+    export DEMO_CHROME_BIN
+fi
 
 cd "$FRONTEND_DIR"
 
@@ -496,15 +501,27 @@ function openLocalBrowser(targetUrl) {
     console.warn('No local graphical desktop was detected. Open manually: ' + targetUrl);
     return;
   }
-  const opener = spawn('xdg-open', [targetUrl], {
+  const chrome = process.env.DEMO_CHROME_BIN;
+  if (!chrome) {
+    console.warn('Google Chrome was not found. Open manually: ' + targetUrl);
+    return;
+  }
+  const opener = spawn(chrome, [targetUrl], {
     env: process.env, stdio: 'ignore', detached: true,
   });
+  opener.once('spawn', () => {
+    console.log('Opening Google Chrome: ' + targetUrl);
+  });
   opener.once('error', (error) => {
-    console.error('Could not open the local browser: ' + error.message);
+    console.error('Could not start Google Chrome: ' + error.message);
+    console.error('Open manually: ' + targetUrl);
+  });
+  opener.once('exit', (code, signal) => {
+    if (code === 0) return;
+    console.error('Google Chrome exited with ' + (signal ?? 'code ' + code));
     console.error('Open manually: ' + targetUrl);
   });
   opener.unref();
-  console.log('Opening local browser: ' + targetUrl);
 }
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => {

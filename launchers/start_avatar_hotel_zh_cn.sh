@@ -15,7 +15,7 @@ case "$KB_ID" in ''|*[!0-9]*) echo "Error: AVATAR_KB_ID must be a positive integ
 case "$AUTOMATIC_VOICE" in true|false) ;; *) echo "Error: AVATAR_AUTOMATIC_VOICE must be true or false." >&2; exit 2;; esac
 case "$OPENCC_MODE" in zh-CN) ;; *) echo "Error: AVATAR_OPENCC_MODE must be zh-CN for this launcher." >&2; exit 2;; esac
 case "$AVATAR_SKIN_ID" in wav2lip_avatar_*_256) ;; *) echo "Error: invalid AVATAR_SKIN_ID: $AVATAR_SKIN_ID" >&2; exit 2;; esac
-[ -x "$APP/auto_start.sh" ] || { echo "Error: executable not found: $APP/auto_start.sh" >&2; exit 2; }
+[ -r "$APP/auto_start.sh" ] || { echo "Error: startup script not found or unreadable: $APP/auto_start.sh" >&2; exit 2; }
 [ -r "$PROMPT_FILE" ] || { echo "Error: prompt file not found or unreadable: $PROMPT_FILE" >&2; exit 2; }
 
 echo "Launching hotel zh-CN: Avatar $AVATAR_SKIN_ID, KB $KB_ID ($KB_NAME), OpenCC $OPENCC_MODE, Automatic Voice $AUTOMATIC_VOICE"
@@ -24,7 +24,7 @@ exec env \
   DEMO_STT_LANGUAGE=zh \
   DEMO_SPEECH_PROFILE=train_station_zh_cn \
   DEMO_AVATAR_ZH_ID="$AVATAR_SKIN_ID" \
-  "$APP/auto_start.sh" \
+  bash "$APP/auto_start.sh" \
   --scenario hotel \
   --system-prompt-file "$PROMPT_FILE" \
   --kb-id "$KB_ID" \

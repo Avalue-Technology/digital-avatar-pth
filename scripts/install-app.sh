@@ -31,7 +31,7 @@ for class in gpu npu; do
 done
 bash "$root/scripts/install-xpu-smi.sh"
 cd "$app"
-chmod +x ./auto_start.sh ./start.sh
+chmod +x ./start.sh
 bash ./setup.sh --verbose
 test -r frontend/.next/BUILD_ID
 bash "$root/scripts/install-qwen35-model.sh"

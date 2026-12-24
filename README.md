@@ -98,11 +98,11 @@ sudo apt-get install -y ca-certificates curl
 bash scripts/get-chrome-deb.sh
 sudo apt-get install ./debs/google-chrome-stable_153.0.8010.52-1_amd64.deb
 google-chrome --version
-xdg-settings set default-web-browser google-chrome.desktop
-xdg-settings get default-web-browser
 ```
 
-Run the last two commands as the desktop user after signing in. Automatic startup opens the desktop's default browser. If Google no longer serves the pinned build, supply the original package from an approved archive. The generic `current` download tracks a moving release. [Google Chrome installation guide](https://support.google.com/chrome/answer/95346?hl=en).
+Scenario launchers and GNOME autostart open Google Chrome directly after the AI services are ready. You can keep your desktop's default browser setting. If Chrome is unavailable, the launcher prints the demo URL for manual access.
+
+If Google no longer serves the pinned build, supply the original package from an approved archive. The generic `current` download tracks a moving release. [Google Chrome installation guide](https://support.google.com/chrome/answer/95346?hl=en).
 
 ## 2. Build the app and warm every model
 
