@@ -112,6 +112,8 @@ From the assembled repository, run the application stage as the desktop user. Th
 bash scripts/install-app.sh
 ```
 
+Application setup downloads and verifies the pinned Qwen3.5 4B INT4 model. On an existing installation, run `bash scripts/install-qwen35-model.sh` to verify and reuse the local model. See [model sources and checksums](MODELS.md).
+
 The installer extracts the tested Intel XPU-SMI 1.3.6 build into `app/thirdparty`. Demo Studio gives it priority when launching services. On an existing installation, run `bash scripts/install-xpu-smi.sh` once after updating the repository.
 
 The installer also prepares the Lipsync Python environment and supplies its NPU compiler and loader from the installed `intel-driver-compiler-npu` package. On an existing installation, run `bash scripts/install-lipsync-npu-libs.sh` to add the libraries to the Lipsync environment.
@@ -157,4 +159,4 @@ After the online test passes, stop Demo Studio. **Unplug only the router's WAN c
 
 ## Release verification
 
-This package uses the current Ubuntu application source and scenario text. It uses the upstream sample clip and UI artwork restored from the workspace for first startup and build. The model manifest documents the Qwen3.5 artifact revision still to be confirmed. See [model inventory](MODELS.md) before installing on a clean machine.
+This package uses the current Ubuntu application source and scenario text. It uses the upstream sample clip and UI artwork restored from the workspace for first startup and build. See [model inventory](MODELS.md) before installing on a clean machine.

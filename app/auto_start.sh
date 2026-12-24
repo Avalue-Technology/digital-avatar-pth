@@ -458,6 +458,15 @@ function deploymentEnvironment() {
       !config.services || typeof config.services !== 'object' || Array.isArray(config.services)) {
     throw new Error('deployment.json must contain a services object.');
   }
+  const qwen = 'OpenVINO/Qwen3.5-4B-int4-ov';
+  if (config.services['text-generation']?.models?.default?.name === qwen &&
+      fs.existsSync(path.join(root, '..', 'scripts', 'install-qwen35-model.sh'))) {
+    const modelPath = path.join(root, 'models', 'multiserve', 'text-generation', 'OV', 'text_generation', qwen);
+    const required = ['.qwen35-verified', 'graph.pbtxt', 'openvino_language_model.xml', 'openvino_language_model.bin'];
+    if (required.some((name) => !fs.existsSync(path.join(modelPath, name)))) {
+      throw new Error('The verified Qwen3.5 model is missing. Run bash scripts/install-qwen35-model.sh from the repository root.');
+    }
+  }
   for (const type of order) {
     const preset = config.services[type];
     if (preset !== undefined && (!preset || typeof preset !== 'object' || Array.isArray(preset))) {

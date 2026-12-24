@@ -112,6 +112,8 @@ xdg-settings get default-web-browser
 bash scripts/install-app.sh
 ```
 
+應用程式安裝會下載固定版本的 Qwen3.5 4B INT4 並驗證所有模型檔案。已安裝的電腦可執行 `bash scripts/install-qwen35-model.sh` 驗證並沿用本機模型。參見[模型來源與校驗值](MODELS.md)。
+
 應用程式安裝會將已測試的 Intel XPU-SMI 1.3.6 解壓到 `app/thirdparty`。Demo Studio 啟動服務時會優先使用該版本。已安裝的電腦更新儲存庫後，執行一次 `bash scripts/install-xpu-smi.sh` 即可補齊。
 
 安裝腳本也會準備 Lipsync 的 Python 環境，並從已安裝的 `intel-driver-compiler-npu` 套件補齊 NPU 編譯器與載入程式的函式庫。已安裝的電腦可執行 `bash scripts/install-lipsync-npu-libs.sh` 補齊這兩個檔案。
@@ -157,4 +159,4 @@ python3 scripts/configure-autostart.py hotel_en
 
 ## 發行驗收
 
-這個部署包採用現役 Ubuntu 的應用程式原始碼與場景文件。首次啟動及建置所需的上游範例影片和介面素材由工作區補齊。Qwen3.5 模型的實機檔案修訂版仍待確認。新機安裝前請參閱[模型清單](MODELS.md)。
+這個部署包採用現役 Ubuntu 的應用程式原始碼與場景文件。首次啟動及建置所需的上游範例影片和介面素材由工作區補齊。新機安裝前請參閱[模型清單](MODELS.md)。

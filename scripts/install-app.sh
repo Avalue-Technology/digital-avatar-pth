@@ -34,6 +34,7 @@ cd "$app"
 chmod +x ./auto_start.sh ./start.sh
 bash ./setup.sh --verbose
 test -r frontend/.next/BUILD_ID
+bash "$root/scripts/install-qwen35-model.sh"
 stt="$app/workers/speech-to-text"
 uv="$app/workers/thirdparty/uv/uv"
 (

@@ -3,4 +3,5 @@
 *.md text eol=lf
 *.desktop text eol=lf
 *.lock text eol=lf
+*.sha256 text eol=lf
 /scenarios/** -text
