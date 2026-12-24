@@ -646,8 +646,12 @@ const processHealthChecks = async (payload: BasePayload): Promise<void> => {
       }),
     ])
 
+    // auto_start.sh passes its explicit batch timeout to the frontend process.
+    const configuredTimeout = Number(process.env.AI_SERVICE_TIMEOUT)
     const startupTimeoutSeconds =
-      appSettings.startupTimeout ?? DEFAULT_STARTUP_TIMEOUT
+      Number.isFinite(configuredTimeout) && configuredTimeout > 0
+        ? configuredTimeout
+        : (appSettings.startupTimeout ?? DEFAULT_STARTUP_TIMEOUT)
     const processes = listProcesses()
 
     await Promise.all(
