@@ -15,7 +15,7 @@ The deployment runs a local Digital Avatar for hotel, hospital, and railway stat
 | Memory | 32 GB minimum. DDR5 is the requested system configuration. Verify the memory type against the actual unit's bill of materials. |
 | Storage | 256 GB SSD minimum. Allow space for local model downloads, converted artifacts, the frontend build, and KB indexes. |
 | Operating system | Ubuntu Desktop 24.04.4 LTS, amd64 |
-| Kernel and GPU kernel driver | `6.17.0-29-generic`, `xe` |
+| Kernel and GPU kernel driver | `6.17.0-29-generic` or `6.17.0-14-generic` with the `xe` driver |
 | Intel NPU packages | `1.33.0.20260529-26625960453~ubuntu24.04` |
 | Intel GPU and Level Zero | Intel OpenCL/GPU runtime `26.27.39122.14-1~24.04~ppa1`, Level Zero loader `1.27.0-1~24.04~ppa2`. See [packages.lock](packages.lock) for the full baseline. |
 | OpenVINO | `2026.2.1` for the engine, helper, Lip Sync, and Piper. STT, Kokoro, and the OVMS and Whisper export environments use `2026.2.0`. The export environments use OpenVINO Tokenizers `2026.2.0.0`. |

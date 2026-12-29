@@ -15,7 +15,7 @@
 | 記憶體 | 最少 32 GB。需求規格為 DDR5，實際類型以機器物料清單為準。 |
 | 儲存空間 | 至少 256 GB SSD，預留模型下載、轉換、前端建置及 KB 索引空間。 |
 | 作業系統 | Ubuntu Desktop 24.04.4 LTS，amd64 |
-| 核心與 GPU 核心驅動 | `6.17.0-29-generic`、`xe` |
+| 核心與 GPU 核心驅動 | `6.17.0-29-generic` 或 `6.17.0-14-generic`，使用 `xe` 驅動 |
 | Intel NPU | `1.33.0.20260529-26625960453~ubuntu24.04` |
 | Intel GPU 和 Level Zero | Intel OpenCL/GPU 執行環境 `26.27.39122.14-1~24.04~ppa1`，Level Zero loader `1.27.0-1~24.04~ppa2`。完整基準見 [packages.lock](packages.lock)。 |
 | OpenVINO | 引擎、輔助服務、Lip Sync 和 Piper 使用 `2026.2.1`。STT、Kokoro 及 OVMS、Whisper 模型匯出環境使用 `2026.2.0`，匯出環境使用 OpenVINO Tokenizers `2026.2.0.0`。 |
