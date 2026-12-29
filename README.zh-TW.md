@@ -101,7 +101,7 @@ google-chrome --version
 
 前面的系統安裝流程已包含指定版本的 Google Chrome 安裝與版本確認。
 
-場景啟動腳本與 GNOME 自動啟動會在 AI 服務就緒後直接開啟 Google Chrome。桌面預設瀏覽器設定可照常保留。若找不到 Chrome，啟動腳本會顯示展示網址，供手動開啟。
+場景啟動腳本會在 AI 服務就緒後直接開啟 Google Chrome。桌面預設瀏覽器設定可照常保留。若找不到 Chrome，啟動腳本會顯示展示網址，供手動開啟。
 
 若 Google 已停止提供指定版本，請從可信的封存來源取得並核對與 `packages.lock` 中 Chrome 版本相符的 amd64 `.deb`。把檔案放入 `debs/`，再用相同選項重跑系統安裝檢查。
 
@@ -127,7 +127,7 @@ cd "$HOME/digital-avatar-pth" &&
 DEMO_AUTO_OPEN_BROWSER=false DEMO_STT_LANGUAGE=zh AI_SERVICE_TIMEOUT=1800 bash app/auto_start.sh
 ```
 
-## 3. 匯入場景並設定自動啟動
+## 3. 匯入場景並在 Ubuntu 本機啟動
 
 **先等第一個終端機顯示 `Exhibition ready: all 8 AI services are active and healthy.`，接著出現 `Press Ctrl+C to stop Demo Studio and its hosted services.`。** 保持首次啟動程序執行，再到第二個終端機執行下列指令。
 
@@ -138,7 +138,7 @@ cd "$HOME/digital-avatar-pth" &&
 app/thirdparty/node/bin/node scripts/provision-scenarios.mjs
 ```
 
-第二個終端機顯示 `All scenarios are ready. Stop the bootstrap before launching a scenario.` 後，再回到第一個終端機按 Ctrl+C 停止首次啟動程序。接著在 Ubuntu 桌面的終端機執行以下完整指令，啟動飯店英文場景。AI 服務就緒後會開啟 Google Chrome。出現提示時，請允許 `http://localhost:8080` 使用麥克風。
+第二個終端機顯示 `All scenarios are ready. Stop the bootstrap before launching a scenario.` 後，再回到第一個終端機按 Ctrl+C 停止首次啟動程序。接著在 Ubuntu 本機的桌面終端機執行下列正式啟動指令，啟動飯店英文場景。AI 服務就緒後會開啟 Google Chrome。出現提示時，請允許 `http://localhost:8080` 使用麥克風。
 
 ```bash
 cd "$HOME/digital-avatar-pth" &&
@@ -157,15 +157,6 @@ AI_SERVICE_TIMEOUT=1800 python3 scripts/launch-scenario.py hotel_en
 | 火車站簡體中文 | `train_station_zh_cn` | `Train-Station-zh-CN-v1.1` | `start_avatar_train_station_zh_cn.sh` |
 
 **中文場景。** 執行簡體或繁體中文場景前，請確認 Ubuntu 桌面已安裝對應的語言支援和字型，讓 Chrome 能正確顯示中文。連網時開啟**語言支援**，透過**安裝／移除語言**加入所需的中文版本。需要用鍵盤輸入中文時，再加入對應的輸入來源。Ubuntu 桌面的顯示語言可繼續使用英文。[Ubuntu 語言安裝指南](https://help.ubuntu.com/stable/ubuntu-help/prefs-language-install.html.en)。
-
-手動驗證通過後，可選一個場景加入 GNOME 登入啟動。Ubuntu 自動登入時 Chrome 可能會要求解鎖 GNOME keyring，請在目標電腦上設定。
-
-設定 GNOME 登入啟動時，請使用表中的同一個場景參數。手動啟動指令中的 `AI_SERVICE_TIMEOUT` 只套用於該次啟動。
-
-```bash
-cd "$HOME/digital-avatar-pth" &&
-python3 scripts/configure-autostart.py hotel_en
-```
 
 ## 4. 保留有線 LAN，離線執行
 

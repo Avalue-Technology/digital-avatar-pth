@@ -101,7 +101,7 @@ google-chrome --version
 
 上面的系统安装流程已包含指定版本的 Google Chrome 安装和版本检查。
 
-场景启动脚本和 GNOME 自动启动会在 AI 服务就绪后直接打开 Google Chrome。桌面默认浏览器设置可以保留。如果找不到 Chrome，启动脚本会显示演示网址，供手动打开。
+场景启动脚本会在 AI 服务就绪后直接打开 Google Chrome。桌面默认浏览器设置可以保留。如果找不到 Chrome，启动脚本会显示演示网址，供手动打开。
 
 如果 Google 已停止提供指定版本，请从可信档案获取与 `packages.lock` 中 Chrome 版本一致的 amd64 `.deb` 并核实。将文件放入 `debs/`，再用相同选项重新运行系统安装检查。
 
@@ -127,7 +127,7 @@ cd "$HOME/digital-avatar-pth" &&
 DEMO_AUTO_OPEN_BROWSER=false DEMO_STT_LANGUAGE=zh AI_SERVICE_TIMEOUT=1800 bash app/auto_start.sh
 ```
 
-## 3. 导入场景并配置自动启动
+## 3. 导入场景并在 Ubuntu 本机启动
 
 **先等待第一个终端显示 `Exhibition ready: all 8 AI services are active and healthy.`，随后出现 `Press Ctrl+C to stop Demo Studio and its hosted services.`。** 保持首次启动进程运行，再在第二个终端执行下列命令。
 
@@ -138,7 +138,7 @@ cd "$HOME/digital-avatar-pth" &&
 app/thirdparty/node/bin/node scripts/provision-scenarios.mjs
 ```
 
-第二个终端显示 `All scenarios are ready. Stop the bootstrap before launching a scenario.` 后，再回到第一个终端按 Ctrl+C 停止首次启动进程。然后在 Ubuntu 桌面的终端中运行以下完整命令，启动酒店英文场景。AI 服务就绪后会打开 Google Chrome。出现提示时，请允许 `http://localhost:8080` 使用麦克风。
+第二个终端显示 `All scenarios are ready. Stop the bootstrap before launching a scenario.` 后，再回到第一个终端按 Ctrl+C 停止首次启动进程。然后在 Ubuntu 本机的桌面终端中运行以下正式启动命令，启动酒店英文场景。AI 服务就绪后会打开 Google Chrome。出现提示时，请允许 `http://localhost:8080` 使用麦克风。
 
 ```bash
 cd "$HOME/digital-avatar-pth" &&
@@ -157,15 +157,6 @@ AI_SERVICE_TIMEOUT=1800 python3 scripts/launch-scenario.py hotel_en
 | 火车站简体中文 | `train_station_zh_cn` | `Train-Station-zh-CN-v1.1` | `start_avatar_train_station_zh_cn.sh` |
 
 **中文场景。** 使用简体或繁体中文场景前，请确认 Ubuntu 桌面已安装对应的语言支持和字体，以便 Chrome 正确显示中文。联网时打开**语言支持**，通过**安装/移除语言**添加所需的中文版本。需要用键盘输入中文时，再添加对应的输入源。Ubuntu 桌面的显示语言可以继续使用英文。[Ubuntu 语言安装指南](https://help.ubuntu.com/stable/ubuntu-help/prefs-language-install.html.zh-CN)。
-
-手动验证通过后，可选择一个场景加入 GNOME 登录启动。Ubuntu 自动登录时，Chrome 可能要求解锁 GNOME 密钥环，请在目标电脑上配置。
-
-配置 GNOME 登录启动时，请使用表中的同一场景参数。手动启动命令中的 `AI_SERVICE_TIMEOUT` 仅对该次启动生效。
-
-```bash
-cd "$HOME/digital-avatar-pth" &&
-python3 scripts/configure-autostart.py hotel_en
-```
 
 ## 4. 保持有线局域网，断开外网运行
 
