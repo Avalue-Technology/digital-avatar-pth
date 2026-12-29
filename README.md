@@ -129,14 +129,16 @@ DEMO_AUTO_OPEN_BROWSER=false DEMO_STT_LANGUAGE=zh AI_SERVICE_TIMEOUT=1800 bash a
 
 ## 3. Restore scenario data and test automatic startup
 
-While the bootstrap is running, open a second terminal in the repository and run the command below. It verifies the six 25 fps videos included in `avatar-assets/`, uploads and embeds the 186 KB files, generates the six skins, and preloads English and Chinese Kokoro voices.
+**Wait for the first terminal to show `Exhibition ready: all 8 AI services are active and healthy.` followed by `Press Ctrl+C to stop Demo Studio and its hosted services.`** Leave the bootstrap running, then execute the command below in a second terminal.
+
+It verifies the six 25 fps videos included in `avatar-assets/`, uploads and embeds the 186 KB files, generates the six skins, and preloads English and Chinese Kokoro voices.
 
 ```bash
 cd "$HOME/digital-avatar-pth" &&
 app/thirdparty/node/bin/node scripts/provision-scenarios.mjs
 ```
 
-When provisioning completes, press Ctrl+C in the bootstrap terminal. In a terminal on the Ubuntu desktop, run the following command to start the English hotel scenario. Google Chrome opens when the AI services are ready. When prompted, allow microphone access for `http://localhost:8080`.
+When the second terminal reports `All scenarios are ready. Stop the bootstrap before launching a scenario.`, press Ctrl+C in the first terminal. In a terminal on the Ubuntu desktop, run the following command to start the English hotel scenario. Google Chrome opens when the AI services are ready. When prompted, allow microphone access for `http://localhost:8080`.
 
 ```bash
 cd "$HOME/digital-avatar-pth" &&

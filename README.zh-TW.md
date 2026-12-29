@@ -129,14 +129,16 @@ DEMO_AUTO_OPEN_BROWSER=false DEMO_STT_LANGUAGE=zh AI_SERVICE_TIMEOUT=1800 bash a
 
 ## 3. 匯入場景並設定自動啟動
 
-讓首次啟動程序持續執行，在第二個終端進入儲存庫並執行下列指令。腳本會核對包內 `avatar-assets/` 的六支 25 fps 原始影片，匯入並向量化 186 份知識庫文件、產生六套 Avatar skin，並預載中英文 Kokoro voice。
+**先等第一個終端機顯示 `Exhibition ready: all 8 AI services are active and healthy.`，接著出現 `Press Ctrl+C to stop Demo Studio and its hosted services.`。** 保持首次啟動程序執行，再到第二個終端機執行下列指令。
+
+腳本會核對包內 `avatar-assets/` 的六支 25 fps 原始影片，匯入並向量化 186 份知識庫文件、產生六套 Avatar skin，並預載中英文 Kokoro voice。
 
 ```bash
 cd "$HOME/digital-avatar-pth" &&
 app/thirdparty/node/bin/node scripts/provision-scenarios.mjs
 ```
 
-匯入完成後，在第一個終端機按 Ctrl+C 停止首次啟動程序。接著在 Ubuntu 桌面的終端機執行以下完整指令，啟動飯店英文場景。AI 服務就緒後會開啟 Google Chrome。出現提示時，請允許 `http://localhost:8080` 使用麥克風。
+第二個終端機顯示 `All scenarios are ready. Stop the bootstrap before launching a scenario.` 後，再回到第一個終端機按 Ctrl+C 停止首次啟動程序。接著在 Ubuntu 桌面的終端機執行以下完整指令，啟動飯店英文場景。AI 服務就緒後會開啟 Google Chrome。出現提示時，請允許 `http://localhost:8080` 使用麥克風。
 
 ```bash
 cd "$HOME/digital-avatar-pth" &&

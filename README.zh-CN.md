@@ -129,14 +129,16 @@ DEMO_AUTO_OPEN_BROWSER=false DEMO_STT_LANGUAGE=zh AI_SERVICE_TIMEOUT=1800 bash a
 
 ## 3. 导入场景并配置自动启动
 
-保持首次启动进程运行，在第二个终端进入仓库并运行下列命令。脚本会校验包内 `avatar-assets/` 的六个 25 fps 原始视频，上传并向量化 186 份知识库文件，生成六套数字人形象，并预加载中英文 Kokoro 音色。
+**先等待第一个终端显示 `Exhibition ready: all 8 AI services are active and healthy.`，随后出现 `Press Ctrl+C to stop Demo Studio and its hosted services.`。** 保持首次启动进程运行，再在第二个终端执行下列命令。
+
+脚本会校验包内 `avatar-assets/` 的六个 25 fps 原始视频，上传并向量化 186 份知识库文件，生成六套数字人形象，并预加载中英文 Kokoro 音色。
 
 ```bash
 cd "$HOME/digital-avatar-pth" &&
 app/thirdparty/node/bin/node scripts/provision-scenarios.mjs
 ```
 
-导入完成后，在第一个终端按 Ctrl+C 停止首次启动进程。然后在 Ubuntu 桌面的终端中运行以下完整命令，启动酒店英文场景。AI 服务就绪后会打开 Google Chrome。出现提示时，请允许 `http://localhost:8080` 使用麦克风。
+第二个终端显示 `All scenarios are ready. Stop the bootstrap before launching a scenario.` 后，再回到第一个终端按 Ctrl+C 停止首次启动进程。然后在 Ubuntu 桌面的终端中运行以下完整命令，启动酒店英文场景。AI 服务就绪后会打开 Google Chrome。出现提示时，请允许 `http://localhost:8080` 使用麦克风。
 
 ```bash
 cd "$HOME/digital-avatar-pth" &&
