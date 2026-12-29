@@ -49,37 +49,46 @@ Use wired Ethernet from the PC to a LAN port on a router with DHCP enabled. Conn
 
 Start with Ubuntu Desktop 24.04.4 LTS and refresh the package lists. Use the Ubuntu archive or a matching [Ubuntu package snapshot](https://ubuntu.com/server/docs/how-to/software/snapshot-service/) for the pinned Ubuntu packages. Use approved Intel sources for GPU and Level Zero packages and the [Intel NPU driver release](https://github.com/intel/linux-npu-driver/releases/tag/v1.33.0) for the NPU packages. Obtain the pinned Chrome package from the configured Google Chrome repository or an approved archive of the original package.
 
-On a new PC, add the official Intel GPU PPA and fetch the NPU packages. If a pinned historical build has aged out of APT, supply it in the local `debs/` directory. See [Intel GPU installation](https://dgpu-docs.intel.com/installation-guides/installing-packages-from-the-intel-ppa.html).
+Add the Intel GPU PPA, refresh the package lists, and download the pinned NPU and Chrome packages. Run these commands from the repository or extracted package directory. [Intel GPU installation](https://dgpu-docs.intel.com/installation-guides/installing-packages-from-the-intel-ppa.html)
 
 ```bash
-sudo apt-get update
-sudo apt-get install -y ca-certificates curl software-properties-common
-sudo add-apt-repository -y ppa:kobuk-team/intel-graphics
-bash scripts/get-npu-debs.sh
+sudo apt-get update &&
+sudo apt-get install -y ca-certificates curl software-properties-common &&
+sudo add-apt-repository -y ppa:kobuk-team/intel-graphics &&
+sudo apt-get update &&
+bash scripts/get-npu-debs.sh &&
 bash scripts/get-chrome-deb.sh
-bash scripts/install-system.sh --check
-bash scripts/install-system.sh --apply
 ```
 
-Historical versions may be absent from current repositories. If the check reports an unavailable exact version, obtain the verified `.deb` from a trusted source, place it in a local directory, and pass that directory as the last argument to both commands. The check compares package name, version, and architecture before simulating the transaction. Package authenticity should be verified against the publisher or approved archive before supplying local files.
+### Recommended for a fresh ACS-PTH installation
 
-To install while retaining the running kernel, such as `6.17.0-14-generic`, run the system check and install with the following option. It skips the five pinned `6.17.0-29-generic` kernel packages. GPU, NPU, firmware, and other package requirements still apply.
-
-```bash
-bash scripts/install-system.sh --check --keep-running-kernel
-bash scripts/install-system.sh --apply --keep-running-kernel
-```
-
-After installation, reboot and select the intended kernel in GRUB if needed. Sign in as the desktop user and confirm the devices and new group membership. The application installer checks GPU and NPU access and accepts the running kernel. Operation on `6.17.0-14-generic` still needs hardware validation.
-
-If the older Ubuntu or GPU package versions are unavailable and you are testing with the currently configured APT repositories, add `--use-apt-candidates`. APT selects the Ubuntu and GPU package versions together. Chrome and the three Intel NPU packages still use the versions in `packages.lock`. For a test that keeps the running kernel, use:
+If you plan to keep the kernel that is already running on Ubuntu 24.04, use both options shown below. `uname -r` shows the running kernel. APT selects the available Ubuntu and Intel GPU package versions from the configured repositories.
 
 ```bash
+uname -r
 bash scripts/install-system.sh --check --keep-running-kernel --use-apt-candidates
+```
+
+Continue with installation only after the check reports `APT simulation passed`. Use the same options for `--check` and `--apply`.
+
+```bash
 bash scripts/install-system.sh --apply --keep-running-kernel --use-apt-candidates
 ```
 
-Run `--apply` after the APT simulation passes. Save its installed-version output with your hardware test results.
+### When to change the options
+
+| Goal | Options to pass after `--check` and `--apply` |
+| --- | --- |
+| Keep the running kernel and use available APT package versions | `--keep-running-kernel --use-apt-candidates` |
+| Keep the running kernel and use pinned package versions | `--keep-running-kernel` |
+| Install the pinned `6.17.0-29-generic` kernel and use available APT package versions | `--use-apt-candidates` |
+| Reproduce the pinned package set in `packages.lock`, including `6.17.0-29-generic` | No additional options |
+
+`--keep-running-kernel` skips the five explicitly pinned kernel packages. `--use-apt-candidates` still requires the pinned Chrome and Intel NPU packages, plus the pinned kernel packages if you omit `--keep-running-kernel`.
+
+If the check reports `Exact versions unavailable` for Ubuntu or Intel GPU packages and you can use current repository versions, add `--use-apt-candidates` to both commands. For packages that must remain pinned, supply verified `.deb` files in `debs/` or pass another directory as the final argument to both commands. If the check reports `Packages without an APT candidate` or a dependency error, review the Ubuntu and Intel GPU package sources and rerun `--check` before installing.
+
+After installation, reboot into the intended kernel and sign in as the desktop user. Check the running kernel, device access, and group membership before installing the application. Save the package versions printed by `--apply`. Confirm GPU and NPU operation on the target PC with the kernel and package versions you installed.
 
 ```bash
 uname -r

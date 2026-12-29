@@ -49,37 +49,46 @@ cd "$HOME/digital-avatar-acs-pth"
 
 Ubuntu 套件由官方來源或對應 [Ubuntu 套件快照](https://ubuntu.com/server/docs/how-to/software/snapshot-service/) 取得。GPU 和 Level Zero 套件使用核准的 Intel 套件來源，NPU 套件見 [Intel NPU 官方發布](https://github.com/intel/linux-npu-driver/releases/tag/v1.33.0)。固定版本的 Chrome 從已設定的 Chrome 套件庫或可信任的原始套件封存檔取得。
 
-新機先加入官方 Intel GPU PPA，再下載 NPU 套件。若 APT 已下架指定舊版，將核對過的套件放入本機 `debs/` 目錄。參見 [Intel GPU 安裝說明](https://dgpu-docs.intel.com/installation-guides/installing-packages-from-the-intel-ppa.html)。
+加入 Intel GPU PPA、更新套件索引，並下載固定版本的 NPU 和 Chrome 套件。請在儲存庫或解壓後的目錄執行下列指令。 [Intel GPU 安裝說明](https://dgpu-docs.intel.com/installation-guides/installing-packages-from-the-intel-ppa.html)
 
 ```bash
-sudo apt-get update
-sudo apt-get install -y ca-certificates curl software-properties-common
-sudo add-apt-repository -y ppa:kobuk-team/intel-graphics
-bash scripts/get-npu-debs.sh
+sudo apt-get update &&
+sudo apt-get install -y ca-certificates curl software-properties-common &&
+sudo add-apt-repository -y ppa:kobuk-team/intel-graphics &&
+sudo apt-get update &&
+bash scripts/get-npu-debs.sh &&
 bash scripts/get-chrome-deb.sh
-bash scripts/install-system.sh --check
-bash scripts/install-system.sh --apply
 ```
 
-若套件庫缺少指定版本，將從可信來源取得並核對的 `.deb` 放到本機資料夾，再將資料夾路徑當作兩個指令的最後一個參數。腳本比對套件名稱、版本及架構，再模擬安裝。
+### ACS-PTH 全新安裝建議
 
-如果要保留目前的核心，例如 `6.17.0-14-generic`，請在檢查和安裝時加上以下選項。腳本會略過五個指定的 `6.17.0-29-generic` 核心套件，GPU、NPU、韌體及其他套件的要求仍適用。
-
-```bash
-bash scripts/install-system.sh --check --keep-running-kernel
-bash scripts/install-system.sh --apply --keep-running-kernel
-```
-
-安裝完成後重新開機，必要時在 GRUB 選擇要使用的核心。以桌面使用者登入並確認裝置權限和群組。應用程式安裝腳本接受目前執行的核心，並檢查 GPU 和 NPU 存取權限。`6.17.0-14-generic` 的執行狀況仍待實機驗證。
-
-若套件庫缺少指定的舊版 Ubuntu 或 GPU 套件，而你要使用目前套件庫試裝，可加上 `--use-apt-candidates`，讓 APT 一起選擇 Ubuntu 和 GPU 套件的版本。Chrome 和三個 Intel NPU 套件仍採用 `packages.lock` 指定的版本。要保留目前的核心時，使用以下指令。
+如果打算沿用 Ubuntu 24.04 目前執行的核心，直接使用下列兩個選項。`uname -r` 會顯示目前的核心版本。APT 會從已設定的套件來源選擇可用的 Ubuntu 和 Intel GPU 套件版本。
 
 ```bash
+uname -r
 bash scripts/install-system.sh --check --keep-running-kernel --use-apt-candidates
+```
+
+看到 `APT simulation passed` 後再執行安裝。`--check` 和 `--apply` 必須使用相同的選項。
+
+```bash
 bash scripts/install-system.sh --apply --keep-running-kernel --use-apt-candidates
 ```
 
-APT 模擬通過後再執行 `--apply`。請保留輸出的安裝版本，和實機測試結果一併記錄。
+### 何時調整選項
+
+| 安裝目標 | `--check` 和 `--apply` 後面的選項 |
+| --- | --- |
+| 沿用目前的核心，使用 APT 可用版本 | `--keep-running-kernel --use-apt-candidates` |
+| 沿用目前的核心，使用鎖定的套件版本 | `--keep-running-kernel` |
+| 安裝指定的 `6.17.0-29-generic` 核心，使用 APT 可用版本 | `--use-apt-candidates` |
+| 依 `packages.lock` 重現完整的鎖定版本，包含 `6.17.0-29-generic` | 無須額外選項 |
+
+`--keep-running-kernel` 會略過五個指定的核心套件。`--use-apt-candidates` 仍要求 Chrome 和 Intel NPU 套件使用鎖定版本。省略 `--keep-running-kernel` 時，核心套件也仍須使用指定版本。
+
+若檢查對 Ubuntu 或 Intel GPU 套件顯示 `Exact versions unavailable`，且可接受目前套件來源的版本，請在兩條指令都加上 `--use-apt-candidates`。必須維持鎖定版本的套件，請將核對過的 `.deb` 放入 `debs/`，或把其他資料夾路徑當作兩條指令的最後一個參數。若出現 `Packages without an APT candidate` 或相依性錯誤，請檢查 Ubuntu 和 Intel GPU 套件來源，重新執行 `--check` 後再安裝。
+
+安裝完成後，重新開機進入預定的核心，再以桌面使用者登入。確認執行中的核心、裝置存取權限及使用者群組後，再安裝應用程式。請保留 `--apply` 輸出的套件版本，並在目標電腦驗證這組核心與套件版本下的 GPU 和 NPU 運作情況。
 
 ```bash
 uname -r

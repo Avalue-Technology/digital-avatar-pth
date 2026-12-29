@@ -49,37 +49,46 @@ cd "$HOME/digital-avatar-acs-pth"
 
 Ubuntu 软件包从官方仓库或对应的 [Ubuntu 软件包快照](https://ubuntu.com/server/docs/how-to/software/snapshot-service/) 获取。GPU 和 Level Zero 驱动使用批准的 Intel 软件源，NPU 驱动参考 [Intel 官方发布](https://github.com/intel/linux-npu-driver/releases/tag/v1.33.0)。固定版本的 Chrome 从已配置的 Chrome 仓库或可信原始安装包档案获取。
 
-在新机添加官方 Intel GPU PPA，并下载 NPU 软件包。历史版本如果已从 APT 下架，请放入本地 `debs/`。参见 [Intel GPU 安装说明](https://dgpu-docs.intel.com/installation-guides/installing-packages-from-the-intel-ppa.html)。
+添加 Intel GPU PPA、刷新软件包索引，并下载固定版本的 NPU 和 Chrome 软件包。请在仓库目录或解压后的目录运行以下命令。 [Intel GPU 安装说明](https://dgpu-docs.intel.com/installation-guides/installing-packages-from-the-intel-ppa.html)
 
 ```bash
-sudo apt-get update
-sudo apt-get install -y ca-certificates curl software-properties-common
-sudo add-apt-repository -y ppa:kobuk-team/intel-graphics
-bash scripts/get-npu-debs.sh
+sudo apt-get update &&
+sudo apt-get install -y ca-certificates curl software-properties-common &&
+sudo add-apt-repository -y ppa:kobuk-team/intel-graphics &&
+sudo apt-get update &&
+bash scripts/get-npu-debs.sh &&
 bash scripts/get-chrome-deb.sh
-bash scripts/install-system.sh --check
-bash scripts/install-system.sh --apply
 ```
 
-如果软件源中缺少指定版本，将从可信来源取得并核实的 `.deb` 放到本地目录，再将该目录作为两个命令的最后一个参数。脚本检查包名、版本及架构，再模拟安装。
+### ACS-PTH 全新安装建议
 
-如果希望保留当前内核，例如 `6.17.0-14-generic`，检查和安装时加上以下选项。脚本会跳过五个固定的 `6.17.0-29-generic` 内核包，GPU、NPU、固件及其他软件包的要求仍然适用。
-
-```bash
-bash scripts/install-system.sh --check --keep-running-kernel
-bash scripts/install-system.sh --apply --keep-running-kernel
-```
-
-安装完成后重启，必要时通过 GRUB 选择要运行的内核。用桌面用户登录，确认设备权限及新加入的用户组。应用安装脚本接受当前内核，并检查 GPU 和 NPU 的访问权限。`6.17.0-14-generic` 的运行情况仍需实机验证。
-
-如果软件源缺少旧版 Ubuntu 或显卡软件包，而你希望用当前软件源试装，可加上 `--use-apt-candidates`，由 APT 一起选择 Ubuntu 和显卡软件包的版本。Chrome 和三个 Intel NPU 软件包仍使用 `packages.lock` 中的版本。保留当前内核时，执行以下命令。
+如果打算保留 Ubuntu 24.04 当前运行的内核，直接使用下面两个选项。`uname -r` 会显示当前内核版本。APT 会从已配置的软件源选择可用的 Ubuntu 和 Intel GPU 软件包版本。
 
 ```bash
+uname -r
 bash scripts/install-system.sh --check --keep-running-kernel --use-apt-candidates
+```
+
+看到 `APT simulation passed` 后再执行安装。`--check` 和 `--apply` 必须使用相同的选项。
+
+```bash
 bash scripts/install-system.sh --apply --keep-running-kernel --use-apt-candidates
 ```
 
-APT 模拟通过后再执行 `--apply`。请将安装版本输出与实机测试结果一并保留。
+### 何时调整选项
+
+| 安装目标 | `--check` 和 `--apply` 后面的选项 |
+| --- | --- |
+| 保留当前内核，使用 APT 可用版本 | `--keep-running-kernel --use-apt-candidates` |
+| 保留当前内核，使用固定软件包版本 | `--keep-running-kernel` |
+| 安装指定的 `6.17.0-29-generic` 内核，使用 APT 可用版本 | `--use-apt-candidates` |
+| 按 `packages.lock` 复现完整的固定版本，包括 `6.17.0-29-generic` | 无需额外选项 |
+
+`--keep-running-kernel` 会跳过五个指定的内核包。`--use-apt-candidates` 仍要求 Chrome 和 Intel NPU 软件包使用固定版本。省略 `--keep-running-kernel` 时，内核包也仍须使用指定版本。
+
+若检查对 Ubuntu 或 Intel GPU 软件包报出 `Exact versions unavailable`，且可以接受当前软件源中的版本，请在两条命令中加入 `--use-apt-candidates`。必须保留固定版本的包，请将核实过的 `.deb` 放入 `debs/`，或将其他目录作为两条命令的最后一个参数。若出现 `Packages without an APT candidate` 或依赖错误，请检查 Ubuntu 和 Intel GPU 软件源，重新运行 `--check` 后再安装。
+
+安装完成后重启到预定内核，以桌面用户登录。确认运行中的内核、设备访问权限和用户组，再安装应用。请保留 `--apply` 输出的软件包版本，并在目标电脑上验证这组内核与软件包版本下的 GPU 和 NPU 运行情况。
 
 ```bash
 uname -r
