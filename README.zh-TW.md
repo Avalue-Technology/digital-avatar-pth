@@ -107,9 +107,10 @@ google-chrome --version
 
 ## 2. 建置應用程式並下載模型
 
-以桌面使用者在組裝完成的儲存庫執行下列指令。應用程式使用內附 Node.js 和 Worker 安裝流程。參見 [Demo Studio 上游安裝說明](https://github.com/open-edge-platform/edge-developer-kit-reference-scripts/blob/main/samples/ai/edge-ai-demo-studio/README.md)。
+重新開機並完成系統檢查後，以桌面使用者登入，在 Ubuntu 終端機執行下列指令。若儲存庫複製或解壓到其他位置，請將 `cd` 後的路徑改為實際目錄。應用程式使用內附 Node.js 和 Worker 安裝流程。參見 [Demo Studio 上游安裝說明](https://github.com/open-edge-platform/edge-developer-kit-reference-scripts/blob/main/samples/ai/edge-ai-demo-studio/README.md)。
 
 ```bash
+cd "$HOME/digital-avatar-pth" &&
 bash scripts/install-app.sh
 ```
 

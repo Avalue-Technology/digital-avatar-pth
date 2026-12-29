@@ -107,9 +107,10 @@ If Google no longer serves the pinned build, obtain the verified amd64 `.deb` fo
 
 ## 2. Build the app and warm every model
 
-From the assembled repository, run the application stage as the desktop user. The app builds with its bundled Node.js and pinned worker setup. See the [upstream Demo Studio setup](https://github.com/open-edge-platform/edge-developer-kit-reference-scripts/blob/main/samples/ai/edge-ai-demo-studio/README.md).
+After rebooting and checking the system, sign in as the desktop user and run the commands below in an Ubuntu terminal. If you cloned or extracted the package elsewhere, use that directory in the `cd` command. The app builds with its bundled Node.js and pinned worker setup. See the [upstream Demo Studio setup](https://github.com/open-edge-platform/edge-developer-kit-reference-scripts/blob/main/samples/ai/edge-ai-demo-studio/README.md).
 
 ```bash
+cd "$HOME/digital-avatar-pth" &&
 bash scripts/install-app.sh
 ```
 
