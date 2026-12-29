@@ -97,21 +97,13 @@ ls -l /dev/dri/renderD* /dev/accel/accel*
 google-chrome --version
 ```
 
-### Install Google Chrome on Ubuntu
+### Chrome startup and troubleshooting
 
-Ubuntu Desktop does not bundle Google Chrome. The system installer installs the pinned amd64 Chrome package through APT. If it is absent from APT and the local package directory, the install step tries to fetch the exact version from Google. To download and install Chrome separately before running the system installer, use:
-
-```bash
-sudo apt-get update
-sudo apt-get install -y ca-certificates curl
-bash scripts/get-chrome-deb.sh
-sudo apt-get install ./debs/google-chrome-stable_153.0.8010.52-1_amd64.deb
-google-chrome --version
-```
+The system installation above installs and verifies the pinned version of Google Chrome.
 
 Scenario launchers and GNOME autostart open Google Chrome directly after the AI services are ready. You can keep your desktop's default browser setting. If Chrome is unavailable, the launcher prints the demo URL for manual access.
 
-If Google no longer serves the pinned build, supply the original package from an approved archive. The generic `current` download tracks a moving release. [Google Chrome installation guide](https://support.google.com/chrome/answer/95346?hl=en).
+If Google no longer serves the pinned build, obtain the verified amd64 `.deb` for the Chrome version listed in `packages.lock` from a trusted archive. Put it in `debs/`, then rerun the system installation check with the same options.
 
 ## 2. Build the app and warm every model
 

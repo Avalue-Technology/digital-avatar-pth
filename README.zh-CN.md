@@ -97,21 +97,13 @@ ls -l /dev/dri/renderD* /dev/accel/accel*
 google-chrome --version
 ```
 
-### 在 Ubuntu 上安装 Google Chrome
+### Chrome 启动与故障排查
 
-Ubuntu Desktop 默认不包含 Google Chrome。系统安装脚本通过 APT 安装指定版本的 amd64 Chrome。如果软件源和本地目录没有该版本，脚本会尝试从 Google 下载。也可以在运行系统安装脚本前单独安装 Chrome：
-
-```bash
-sudo apt-get update
-sudo apt-get install -y ca-certificates curl
-bash scripts/get-chrome-deb.sh
-sudo apt-get install ./debs/google-chrome-stable_153.0.8010.52-1_amd64.deb
-google-chrome --version
-```
+上面的系统安装流程已包含指定版本的 Google Chrome 安装和版本检查。
 
 场景启动脚本和 GNOME 自动启动会在 AI 服务就绪后直接打开 Google Chrome。桌面默认浏览器设置可以保留。如果找不到 Chrome，启动脚本会显示演示网址，供手动打开。
 
-如果 Google 已停止提供该版本，请从可信档案取得原版安装包。通用的 `current` 下载链接会随发行版本更新。 [Google Chrome installation guide](https://support.google.com/chrome/answer/95346?hl=en).
+如果 Google 已停止提供指定版本，请从可信档案获取与 `packages.lock` 中 Chrome 版本一致的 amd64 `.deb` 并核实。将文件放入 `debs/`，再用相同选项重新运行系统安装检查。
 
 ## 2. 构建应用并下载模型
 
