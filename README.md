@@ -145,6 +145,8 @@ cd "$HOME/digital-avatar-pth" &&
 AI_SERVICE_TIMEOUT=1800 python3 scripts/launch-scenario.py hotel_en
 ```
 
+**First launch on a new PC.** Before running the command above, open Google Chrome from the Ubuntu desktop and complete its first-run setup. If prompted, unlock the login keyring. If the Digital Avatar page opens with a black video area on the first launch, click **Disconnect**, then **Connect** to restart the avatar stream.
+
 `AI_SERVICE_TIMEOUT=1800` gives each batch of AI services up to 1,800 seconds (30 minutes) to start. To launch another scenario, replace the final argument `hotel_en` with a value from the **Scenario argument** column. If you cloned the repository elsewhere, use its actual path in the `cd` command.
 
 | Scenario | Scenario argument | Knowledge base | Launcher |

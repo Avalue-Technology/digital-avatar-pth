@@ -145,6 +145,8 @@ cd "$HOME/digital-avatar-pth" &&
 AI_SERVICE_TIMEOUT=1800 python3 scripts/launch-scenario.py hotel_en
 ```
 
+**新機首次啟動。** 建議先在 Ubuntu 桌面單獨開啟 Google Chrome，完成首次設定，再執行上方的場景啟動指令。如果系統提示解鎖登入金鑰圈，請先完成解鎖。如果首次進入 Digital Avatar 頁面時出現黑畫面，先按 **Disconnect**，再按 **Connect**，重新連線以恢復 Avatar 畫面。
+
 `AI_SERVICE_TIMEOUT=1800` 將每批 AI 服務的啟動等候上限設為 1,800 秒（30 分鐘）。要啟動其他場景，請把指令最後的 `hotel_en` 換成下表**場景參數**欄的值。若儲存庫複製到其他位置，請將 `cd` 後方的路徑改為實際位置。
 
 | 場景 | 場景參數 | 知識庫 | 啟動腳本 |

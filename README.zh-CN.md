@@ -145,6 +145,8 @@ cd "$HOME/digital-avatar-pth" &&
 AI_SERVICE_TIMEOUT=1800 python3 scripts/launch-scenario.py hotel_en
 ```
 
+**新机首次启动。** 建议先在 Ubuntu 桌面单独打开 Google Chrome，完成首次设置，再执行上面的场景启动命令。如果系统提示解锁登录密钥环，请先完成解锁。如果首次进入 Digital Avatar 页面时画面是黑的，先点击 **Disconnect**，再点击 **Connect**，重新连接数字人视频流。
+
 `AI_SERVICE_TIMEOUT=1800` 将每批 AI 服务的启动等待上限设为 1,800 秒（30 分钟）。要启动其他场景，请把命令末尾的 `hotel_en` 换成下表**场景参数**列中的值。如果仓库克隆到了其他位置，请将 `cd` 后面的路径改为实际路径。
 
 | 场景 | 场景参数 | 知识库 | 启动脚本 |
